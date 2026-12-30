@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>健身房线上门店 · 后台管理</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; color: #303133; font-size: 14px; }
+  .layout { display: flex; min-height: 100vh; }
+
+  /* 左侧菜单 */
+  .side { width: 210px; background: #1f2d3d; color: #c0c4cc; position: fixed; top: 0; bottom: 0; left: 0; display: flex; flex-direction: column; }
+  .brand { height: 60px; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 600; letter-spacing: 1px; border-bottom: 1px solid #2b3a4d; }
+  .menu-item { padding: 14px 22px; cursor: pointer; border-left: 3px solid transparent; transition: .15s; }
+  .menu-item:hover { background: #263445; color: #fff; }
+  .menu-item.active { background: #263445; color: #fff; border-left-color: #409eff; }
+  .side-foot { margin-top: auto; padding: 14px 22px; font-size: 12px; color: #7a8899; border-top: 1px solid #2b3a4d; }
+
+  /* 右侧主区 */
+  .main { margin-left: 210px; flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .topbar { height: 60px; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; box-shadow: 0 1px 4px rgba(0,0,0,.06); position: sticky; top: 0; z-index: 5; }
+  .topbar h2 { font-size: 17px; }
+  .topbar span { font-size: 12px; color: #909399; }
+  .content { padding: 20px 24px; min-width: 0; max-width: 100%; overflow-x: auto; }
+  .hidden { display: none !important; }
+
+  .card { background: #fff; border-radius: 8px; padding: 16px 18px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,.05); overflow-x: auto; }
+  .card-title { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+  .toolbar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
+
+  input[type=text], input[type=number], select {
+    height: 32px; padding: 0 10px; border: 1px solid #dcdfe6; border-radius: 4px; font-size: 13px; outline: none; background: #fff;
+  }
+  input:focus, select:focus { border-color: #409eff; }
+  button {
+    height: 32px; padding: 0 14px; border: 1px solid #dcdfe6; background: #fff; border-radius: 4px; cursor: pointer; font-size: 13px; color: #606266;
+  }
+  button:hover { color: #409eff; border-color: #c6e2ff; background: #ecf5ff; }
+  button.primary { background: #409eff; border-color: #409eff; color: #fff; }
+  button.primary:hover { background: #66b1ff; border-color: #66b1ff; color: #fff; }
+  button.success { background: #67c23a; border-color: #67c23a; color: #fff; }
+  button.danger { background: #f56c6c; border-color: #f56c6c; color: #fff; }
+  button.success:hover { background: #85ce61; border-color: #85ce61; color: #fff; }
+  button.link { border: none; background: none; color: #409eff; padding: 0 6px; height: auto; }
+  button.link.danger { color: #f56c6c; }
+  button.link:disabled { color: #c0c4cc; cursor: not-allowed; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #ebeef5; padding: 9px 10px; text-align: left; font-size: 13px; }
+  th { background: #fafafa; color: #606266; font-weight: 600; white-space: nowrap; }
+  td { white-space: nowrap; }
+  tbody tr:nth-child(even) { background: #fafcff; }
+  tbody tr:hover { background: #f5f7fa; }
+  .empty { text-align: center; color: #909399; padding: 26px 0; }
+
+  .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; line-height: 20px; white-space: nowrap; }
+  .tag.green { background: #f0f9eb; color: #67c23a; }
+  .tag.gray { background: #f4f4f5; color: #909399; }
+  .tag.red { background: #fef0f0; color: #f56c6c; }
+  .tag.orange { background: #fdf6ec; color: #e6a23c; }
+  .tag.blue { background: #ecf5ff; color: #409eff; }
+
+  /* 数据概览的数字卡片 */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin-bottom: 14px; }
+  .stat-card { background: #fff; border-radius: 6px; padding: 18px 20px; border-left: 4px solid #409eff; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .stat-card .label { font-size: 13px; color: #909399; margin-bottom: 8px; }
+  .stat-card .value { font-size: 26px; font-weight: 600; color: #303133; line-height: 1.1; }
+  .stat-card .sub { font-size: 12px; color: #c0c4cc; margin-top: 6px; }
+  .stat-card.green { border-left-color: #67c23a; }
+  .stat-card.orange { border-left-color: #e6a23c; }
+  .stat-card.red { border-left-color: #f56c6c; }
+  .stat-card.purple { border-left-color: #8e6bd1; }
+  .money { color: #f56c6c; font-weight: 600; }
+
+  .pager { display: flex; justify-content: flex-end; align-items: center; gap: 8px; margin-top: 14px; font-size: 13px; color: #606266; }
+  .pager button { height: 28px; padding: 0 10px; }
+
+  /* 弹窗 */
+  .mask { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; border-radius: 8px; width: 620px; max-width: 92vw; max-height: 82vh; display: flex; flex-direction: column; }
+  .modal-head { padding: 16px 20px; border-bottom: 1px solid #ebeef5; font-weight: 600; }
+  .modal-body { padding: 18px 20px; overflow: auto; }
+  .modal-foot { padding: 12px 20px; border-top: 1px solid #ebeef5; display: flex; justify-content: flex-end; gap: 10px; }
+  .form-row { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .form-row label { width: 70px; color: #606266; text-align: right; }
+  .form-row input, .form-row select, .form-row textarea { flex: 1; }
+
+  /* 提示 */
+  #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; z-index: 99; }
+  .toast-item { padding: 9px 18px; border-radius: 4px; color: #fff; font-size: 13px; box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+  .toast-item.ok { background: #67c23a; }
+  .toast-item.err { background: #f56c6c; }
+  .toast-item.warn { background: #e6a23c; }
+
+  /* 登录遮罩：没有 token 时盖住整个后台 */
+  .login-mask { position: fixed; inset: 0; background: #1f2430; display: none; align-items: center; justify-content: center; z-index: 200; }
+  .login-box { background: #fff; width: 340px; padding: 26px 28px; border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .login-box h3 { margin: 0 0 18px; font-size: 17px; color: #303133; }
+  .login-box input { width: 100%; box-sizing: border-box; padding: 9px 10px; margin-bottom: 12px; border: 1px solid #dcdfe6; border-radius: 4px; font-size: 13px; }
+  .login-box button { width: 100%; padding: 10px; background: #409eff; color: #fff; border: none; border-radius: 4px; font-size: 14px; cursor: pointer; }
+  .login-tip { font-size: 12px; color: #909399; margin-top: 10px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<!-- 登录遮罩：没有 token 时盖住整个后台。店长账号 13800000001 / 123456 -->
+<div class="login-mask" id="loginMask">
+  <div class="login-box">
+    <h3>健身房后台登录</h3>
+    <input id="loginPhone" placeholder="手机号" value="13800000001" />
+    <input id="loginPwd" type="password" placeholder="密码" value="123456" />
+    <button id="loginBtn">登 录</button>
+    <div class="login-tip">只有 role=ADMIN 的账号能进后台；用普通会员（比如 13800000002）登录会被拦下。</div>
+  </div>
+</div>
+<div class="layout">
+  <aside class="side">
+    <div class="brand">健身房 · 后台</div>
+    <div class="menu-item" data-page="dashboard">数据概览</div>
+    <div class="menu-item active" data-page="member">会员管理</div>
+    <div class="menu-item" data-page="course">课程与排课</div>
+    <div class="menu-item" data-page="product">商品管理</div>
+    <div class="menu-item" data-page="category">分类管理</div>
+    <div class="menu-item" data-page="setmeal">卡项管理</div>
+    <div class="menu-item" data-page="order">订单管理</div>
+    <div class="menu-item" data-page="booking">预约管理</div>
+    <div class="menu-item" data-page="wallet">钱包流水</div>
+    <div class="menu-item" id="logoutBtn">退出登录</div>
+    <div class="side-foot">网关 7000 · 服务在线</div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <h2 id="pageTitle">会员管理</h2>
+      <span>所有请求经网关 http://localhost:7000 转发</span>
+    </div>
+
+    <div class="content">
+      <!-- ============ 数据概览 ============ -->
+      <section id="page-dashboard" class="hidden">
+        <div class="stat-grid" id="statGrid">
+          <div class="empty">加载中…</div>
+        </div>
+        <div class="card">
+          <div class="card-title">说明</div>
+          <div class="login-tip" style="padding:4px 0">
+            这一页的数字都是现算的：会员/订单/预约/商品用分页接口返回的 total，排课直接数列表。
+            上面四个金额走 member 服务的聚合接口 `/api/member/wallet/log/stats`——会员钱包是唯一资金池，
+            买卡、商城下单、散客约课的支出都记在 wallet_log 里，`SUM` 一下就是营业额，不用再为统计单独建表。
+            后台是低频页面，串行查几次可以接受；真到高并发才需要 BFF 或物化视图。
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 会员管理 ============ -->
+      <section id="page-member">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="memberKeyword" placeholder="按昵称 / 手机号搜索" style="width:240px" />
+            <button class="primary" id="memberSearch">搜索</button>
+            <button id="memberReset">重置</button>
+            <button class="success" id="memberAdd">新增会员</button>
+          </div>
+          <table>
+            <thead>
+              <tr><th style="width:60px">ID</th><th style="min-width:120px">昵称</th><th style="min-width:120px">手机号</th><th style="width:60px">性别</th><th style="width:70px">角色</th><th style="width:70px">状态</th><th style="width:200px">操作</th></tr>
+            </thead>
+            <tbody id="memberBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="pager" id="memberPager"></div>
+        </div>
+      </section>
+
+      <!-- ============ 课程与排课 ============ -->
+      <section id="page-course" class="hidden">
+        <div class="card">
+          <div class="card-title">课程模板
+            <button class="success" id="courseAdd" style="float:right;margin-top:-4px">新增课程</button>
+          </div>
+          <table>
+            <thead><tr><th style="width:60px">ID</th><th>课程名称</th><th style="width:100px">时长(分钟)</th><th style="width:100px">单节价格</th><th>简介</th><th style="width:90px">状态</th><th style="width:190px">操作</th></tr></thead>
+            <tbody id="courseBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="login-tip" style="padding:8px 0 0">
+            课程模板是“什么课”，排课表是“哪天几点谁上”。改课程会把在售排课的缓存一起清掉，前台价格立刻生效。
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">排课表（名额实时占用）
+            <button class="success" id="scheduleAdd" style="float:right;margin-top:-4px">新增排课</button>
+          </div>
+          <table>
+            <thead><tr><th style="width:90px">排课ID</th><th>课程</th><th style="width:110px">教练</th><th style="width:180px">开课时间</th><th style="width:110px">名额</th><th style="width:100px">状态</th><th style="width:80px">操作</th></tr></thead>
+            <tbody id="scheduleBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 商品管理 ============ -->
+      <section id="page-product" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input type="text" id="productKeyword" placeholder="按名称 / 描述搜索" style="width:240px" />
+            <select id="productCategory">
+              <option value="">全部分类</option>
+            </select>
+            <button class="primary" id="productSearch">搜索</button>
+            <button id="productReset">重置</button>
+            <button class="success" id="productAdd">上架新商品</button>
+          </div>
+          <table>
+            <thead><tr><th style="width:70px">ID</th><th>商品名</th><th style="width:110px">分类</th><th style="width:100px">价格</th><th style="width:90px">库存</th><th style="width:100px">状态</th><th style="width:260px">操作</th></tr></thead>
+            <tbody id="productBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="pager" id="productPager"></div>
+        </div>
+      </section>
+
+      <!-- ============ 分类管理 ============ -->
+      <section id="page-category" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <button class="success" id="categoryAdd">新增分类</button>
+            <span style="font-size:12px;color:#909399">分类下还有商品时不允许删除；停用后移动端不再展示这个分类</span>
+          </div>
+          <table>
+            <thead><tr><th style="width:70px">ID</th><th>分类名</th><th style="width:90px">排序</th><th style="width:100px">状态</th><th style="width:200px">操作</th></tr></thead>
+            <tbody id="categoryBody"><tr><td colspan="5" class="empty">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 卡项管理（次数卡 / 月卡 / 季卡 / 年卡） ============ -->
+      <section id="page-setmeal" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <button class="success" id="setmealAdd">新增卡项</button>
+            <span style="font-size:12px;color:#909399">次数卡扣次数，时长卡（月/季/年）在有效期内不限次；会员买卡从钱包余额扣款并开新卡，走 Seata 全局事务</span>
+          </div>
+          <table>
+            <thead><tr><th style="width:60px">ID</th><th>卡项名</th><th style="width:100px">类型</th><th style="width:100px">价格</th><th style="width:80px">次数</th><th style="width:90px">有效天数</th><th style="width:90px">状态</th><th style="width:220px">操作</th></tr></thead>
+            <tbody id="setmealBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============ 订单管理 ============ -->
+      <section id="page-order" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <select id="orderStatus">
+              <option value="">全部状态</option>
+              <option value="0">待支付</option>
+              <option value="1">已支付</option>
+              <option value="2">已取消</option>
+              <option value="3">已退款</option>
+            </select>
+            <button class="primary" id="orderSearch">查询</button>
+            <button id="closeExpired">清理超时订单</button>
+          </div>
+            <table>
+            <thead><tr><th style="width:70px">ID</th><th>订单号</th><th style="width:100px">会员</th><th style="width:110px">金额</th><th style="width:100px">状态</th><th style="width:180px">下单时间</th><th style="width:250px">操作</th></tr></thead>
+            <tbody id="orderBody"><tr><td colspan="7" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="pager" id="orderPager"></div>
+        </div>
+      </section>
+
+      <!-- ============ 预约管理 ============ -->
+      <section id="page-booking" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <button class="primary" id="bookingRefresh">刷新</button>
+            <button id="finishBookings">标记过期预约</button>
+            <span style="font-size:12px;color:#909399">取消预约会同时退名额和退卡次数（分布式事务保证）；已开课的预约会员不能自己取消</span>
+          </div>
+          <table>
+            <thead><tr><th style="width:70px">ID</th><th style="width:130px">会员</th><th>课程</th><th style="width:110px">教练</th><th style="width:180px">上课时间</th><th style="width:80px">用卡</th><th style="width:100px">状态</th><th style="width:110px">操作</th></tr></thead>
+            <tbody id="bookingBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="pager" id="bookingPager"></div>
+        </div>
+      </section>
+
+      <!-- ============ 钱包流水 ============ -->
+      <section id="page-wallet" class="hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input type="number" id="walletMemberId" placeholder="会员ID（不填看全部）" style="width:180px" />
+            <select id="walletBizType">
+              <option value="">全部类型</option>
+              <option value="1">充值</option>
+              <option value="2">买卡</option>
+              <option value="3">商城消费</option>
+              <option value="4">约课消费</option>
+              <option value="5">商品退款</option>
+              <option value="6">预约退款</option>
+            </select>
+            <button class="primary" id="walletSearch">查询</button>
+            <button id="walletReset">重置</button>
+            <span style="font-size:12px;color:#909399">余额每动一次都会落一条：谁、因为什么、动了多少、动完剩多少</span>
+          </div>
+          <table>
+            <thead><tr><th style="width:60px">ID</th><th style="width:180px">时间</th><th style="width:80px">会员ID</th><th style="width:100px">类型</th><th style="width:110px">金额</th><th style="width:120px">变动后余额</th><th style="width:90px">关联单号</th><th>备注</th></tr></thead>
+            <tbody id="walletBody"><tr><td colspan="8" class="empty">加载中…</td></tr></tbody>
+          </table>
+          <div class="pager" id="walletPager"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<script>
+/* =========================================================================
+   一个不依赖任何前端库的后台。为什么不用 Vue/Element？
+   因为要保证在完全离线、没有任何 CDN 的电脑上也能打开 —— 离线环境最怕白屏。
+   ========================================================================= */
+
+const API = 'http://localhost:7000';   // 只认网关，不直连各服务
+const TOKEN_KEY = 'gym_admin_token';   // 登录后拿到的 JWT 存这里
+const token = () => localStorage.getItem(TOKEN_KEY);
+
+/* ---------- 小工具 ---------- */
+function toast(msg, type) {
+  const el = document.createElement('div');
+  el.className = 'toast-item ' + (type || 'ok');
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 2200);
+}
+
+// 所有接口统一返回 {code, message, data}
+// 鉴权统一在网关做：这里只管把 token 带上，401 就弹回登录页
+async function req(path, opts) {
+  opts = opts || {};
+  const headers = {};
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  if (token()) headers['Authorization'] = 'Bearer ' + token();
+  const res = await fetch(API + path, {
+    method: opts.method || 'GET',
+    headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  });
+  if (res.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    document.getElementById('loginMask').style.display = 'flex';
+    toast('登录已过期，请重新登录', 'warn');
+    throw new Error('401');
+  }
+  if (res.status === 403) { toast('没有权限，这个接口只有店长能调', 'err'); throw new Error('403'); }
+  if (res.status === 429) { toast('请求太频繁，被网关限流了，慢一点', 'warn'); throw new Error('429'); }
+  const json = await res.json();
+  if (json.code !== 200) { toast(json.message || '请求失败', 'err'); throw new Error(json.message); }
+  return json.data;
+}
+
+const fmt = t => t ? String(t).replace('T', ' ').substring(0, 16) : '-';
+const genderText = g => ({ 0: '未知', 1: '男', 2: '女' }[g] || '未知');
+// 分类不再写死在页面里：后台启动后从 /api/shop/category/list 拉一次，
+// 商品列表的文字、筛选下拉、编辑弹窗的分类选项都用这一份缓存
+let catCache = [];
+function categoryText(c) {
+  const hit = catCache.find(x => String(x.id) === String(c));
+  return hit ? hit.name : ('分类' + c);
+}
+function catOptionHtml(selected, withEmpty) {
+  const opts = catCache.map(c =>
+    '<option value="' + c.id + '"' + (String(c.id) === String(selected) ? ' selected' : '') + '>' + esc(c.name) + '</option>'
+  ).join('');
+  return (withEmpty ? '<option value="">全部分类</option>' : '') + opts;
+}
+async function loadCatCache() {
+  try { catCache = (await req('/api/shop/category/list')) || []; } catch (e) { catCache = []; }
+  const sel = document.getElementById('productCategory');
+  if (sel) { const old = sel.value; sel.innerHTML = catOptionHtml('', true); sel.value = old; }
+}
+
+// 排课状态：库里只维护 0未开放 / 1可预约，"已结束"和"已满"按当前时间现算——
+// 这样不需要定时任务去刷排课状态，页面看到的永远是最新的
+function scheduleStatusTag(s) {
+  const start = s.startTime ? new Date(String(s.startTime)) : null;
+  if (s.status === 0) return '<span class="tag gray">未开放</span>';
+  if (start && start.getTime() <= Date.now()) return '<span class="tag gray">已结束</span>';
+  if (s.booked >= s.capacity) return '<span class="tag red">已满</span>';
+  return '<span class="tag green">可预约</span>';
+}
+const bookingStatus = s => ['待上课', '已完成', '已取消'][s] || s;
+const orderStatusText = s => ['待支付', '已支付', '已取消', '已退款'][s] || s;
+const orderStatusCls = s => (['orange', 'green', 'gray', 'blue'][s] || 'gray');
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+/* ---------- 弹窗 ---------- */
+function openModal(title, bodyHtml, footHtml) {
+  document.getElementById('modalRoot').innerHTML =
+    '<div class="mask" id="mask"><div class="modal">' +
+      '<div class="modal-head">' + esc(title) + '</div>' +
+      '<div class="modal-body">' + bodyHtml + '</div>' +
+      '<div class="modal-foot">' + (footHtml || '<button id="modalClose">关闭</button>') + '</div>' +
+    '</div></div>';
+  const close = () => document.getElementById('modalRoot').innerHTML = '';
+  document.getElementById('mask').addEventListener('click', e => { if (e.target.id === 'mask') close(); });
+  const btn = document.getElementById('modalClose');
+  if (btn) btn.onclick = close;
+  return close;
+}
+
+/* 页面内的确认框：不用原生 confirm（它会把页面 JS 卡住，自动化测试直接死锁，样式也丑） */
+function confirmBox(message, onOk, okText) {
+  const close = openModal('请确认',
+    '<div style="padding:6px 2px;line-height:1.8;font-size:13px;color:#303133">' + esc(message) + '</div>',
+    '<button class="danger" id="cfOk">' + (okText || '确定') + '</button><button id="modalClose">取消</button>');
+  document.getElementById('cfOk').onclick = () => { close(); onOk(); };
+}
+/* ---------- 分页条 ---------- */
+function renderPager(el, total, page, size, onChange) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  el.innerHTML = '<span>共 ' + total + ' 条，第 ' + page + '/' + pages + ' 页</span>' +
+    '<button ' + (page <= 1 ? 'disabled' : '') + ' id="prevPage">上一页</button>' +
+    '<button ' + (page >= pages ? 'disabled' : '') + ' id="nextPage">下一页</button>';
+  const prev = el.querySelector('#prevPage');
+  const next = el.querySelector('#nextPage');
+  if (prev) prev.onclick = () => onChange(page - 1);
+  if (next) next.onclick = () => onChange(page + 1);
+}
+
+/* =========================================================================
+   会员
+   ========================================================================= */
+let memberPage = 1;
+const memberSize = 8;
+
+async function loadMembers(p) {
+  memberPage = p;
+  const kw = document.getElementById('memberKeyword').value.trim();
+  const body = document.getElementById('memberBody');
+  body.innerHTML = '<tr><td colspan="7" class="empty">加载中…</td></tr>';
+  try {
+    const data = await req('/api/member/page?page=' + p + '&size=' + memberSize +
+      (kw ? '&keyword=' + encodeURIComponent(kw) : ''));
+    const list = data.list || [];
+    if (!list.length) { body.innerHTML = '<tr><td colspan="7" class="empty">没有数据</td></tr>'; }
+    else {
+      body.innerHTML = list.map(m =>
+        '<tr>' +
+          '<td>' + m.id + '</td>' +
+          '<td>' + esc(m.nickname) + '</td>' +
+          '<td>' + esc(m.phone) + '</td>' +
+          '<td>' + genderText(m.gender) + '</td>' +
+          '<td><span class="tag ' + (m.role === 'ADMIN' ? 'blue' : 'gray') + '">' + (m.role === 'ADMIN' ? '店长' : '会员') + '</span></td>' +
+          '<td><span class="tag ' + (m.status === 1 ? 'green' : 'red') + '">' + (m.status === 1 ? '正常' : '禁用') + '</span></td>' +
+          '<td style="white-space:nowrap">' +
+            '<button class="link" data-cards="' + m.id + '" data-name="' + esc(m.nickname) + '">会员卡</button> ' +
+            '<button class="link" data-edit="' + m.id + '">编辑</button> ' +
+            (m.role === 'ADMIN' ? '' :
+              '<button class="link" data-status="' + m.id + '" data-next="' + (m.status === 1 ? 0 : 1) + '">' +
+              (m.status === 1 ? '禁用' : '恢复') + '</button>') +
+          '</td>' +
+        '</tr>'
+      ).join('');
+      body.querySelectorAll('[data-cards]').forEach(btn => {
+        btn.onclick = () => showCards(btn.dataset.cards, btn.dataset.name);
+      });
+      body.querySelectorAll('[data-edit]').forEach(btn => {
+        btn.onclick = () => openMemberForm(list.find(x => String(x.id) === btn.dataset.edit));
+      });
+      body.querySelectorAll('[data-status]').forEach(btn => {
+        btn.onclick = () => toggleMemberStatus(Number(btn.dataset.status), Number(btn.dataset.next));
+      });
+    }
+    renderPager(document.getElementById('memberPager'), data.total || 0, p, memberSize, loadMembers);
+  } catch (e) { body.innerHTML = '<tr><td colspan="7" class="empty">加载失败</td></tr>'; }
+}
+
+/* 新增/编辑会员共用一个弹窗：不传 m 就是新增 */
+function openMemberForm(m) {
+  const isEdit = !!m;
+  const close = openModal(isEdit ? '编辑会员' : '新增会员',
+    '<div class="form-row"><label>手机号</label><input id="mfPhone" maxlength="11" value="' + esc(m ? m.phone : '') + '" placeholder="登录账号，1 开头 11 位" /></div>' +
+    '<div class="form-row"><label>昵称</label><input id="mfNickname" value="' + esc(m ? m.nickname : '') + '" placeholder="不填就按手机尾号生成" /></div>' +
+    '<div class="form-row"><label>性别</label><select id="mfGender">' +
+      '<option value="1"' + (m && m.gender === 1 ? ' selected' : '') + '>男</option>' +
+      '<option value="2"' + (m && m.gender === 2 ? ' selected' : '') + '>女</option>' +
+      '<option value="0"' + (!m || m.gender === 0 ? ' selected' : '') + '>未知</option>' +
+    '</select></div>' +
+    (isEdit ? '' :
+      '<div class="form-row"><label>初始密码</label><input id="mfPassword" value="123456" /></div>') +
+    '<div class="login-tip">' + (isEdit
+      ? '手机号就是登录账号，改的时候不能和别的会员重复；密码和角色不在这里改。'
+      : '新增的会员默认角色是「会员」，初始密码不填就是 123456。') + '</div>',
+    '<button class="success" id="mfSubmit">保存</button><button id="modalClose">取消</button>');
+
+  document.getElementById('mfSubmit').onclick = async () => {
+    const body = {
+      phone: document.getElementById('mfPhone').value.trim(),
+      nickname: document.getElementById('mfNickname').value.trim(),
+      gender: Number(document.getElementById('mfGender').value)
+    };
+    const pwdEl = document.getElementById('mfPassword');
+    if (pwdEl) body.password = pwdEl.value.trim();
+    if (isEdit) body.id = m.id;
+    if (!/^1\d{10}$/.test(body.phone)) { toast('手机号要 1 开头的 11 位', 'warn'); return; }
+    try {
+      await req('/api/member/save', { method: 'POST', body: body });
+      toast(isEdit ? '已保存' : '会员已新增，初始密码 ' + (body.password || '123456'));
+      close();
+      loadMembers(memberPage);
+    } catch (e) { /* req 已提示 */ }
+  };
+}
+
+function toggleMemberStatus(id, next) {
+  confirmBox(next === 0 ? '禁用后这个账号就登不上了，确定？' : '恢复这个账号的登录？', async () => {
+    await req('/api/member/' + id + '/status?status=' + next, { method: 'PUT' });
+    toast(next === 0 ? '已禁用' : '已恢复');
+    loadMembers(memberPage);
+  }, next === 0 ? '确定禁用' : '确定恢复');
+}
+
+async function showCards(memberId, name) {
+  const cards = await req('/api/member/' + memberId + '/cards');
+  let wallet = 0;
+  try { wallet = Number((await req('/api/member/' + memberId + '/wallet')) || 0); } catch (e) { wallet = 0; }
+  const rows = (cards || []).map(c => {
+    // status=1 但次数已经 0 的卡不算"有效"，写成"已用完"店长才不会误以为还能约
+    const usedUp = c.remainCount != null && c.remainCount === 0;
+    const tag = c.status !== 1 ? '<span class="tag gray">失效</span>'
+      : usedUp ? '<span class="tag orange">已用完</span>'
+      : '<span class="tag green">有效</span>';
+    return '<tr><td>' + c.id + '</td><td>' + esc(c.cardName) + '</td>' +
+    '<td>' + (c.remainCount != null && c.remainCount < 0 ? '不限次' : c.remainCount + ' / ' + c.totalCount) + '</td>' +
+    '<td>' + (c.expireDate || '长期') + '</td>' +
+    '<td>' + tag + '</td></tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">该会员暂无会员卡</td></tr>';
+  const close = openModal('会员卡 · ' + name,
+    '<div style="display:flex;align-items:center;justify-content:space-between;background:#f6f7fb;border-radius:8px;padding:10px 14px;margin-bottom:12px">' +
+      '<div><div style="font-size:12px;color:#909399">钱包余额（办卡 / 约课 / 买商品都从这扣）</div>' +
+      '<div style="font-size:22px;font-weight:600">¥' + wallet.toFixed(2) + '</div></div>' +
+      '<button class="link" id="walletRecharge">充值</button></div>' +
+    '<table><thead><tr><th style="width:70px">卡ID</th><th>卡名</th><th style="width:110px">剩余/总次数</th>' +
+    '<th style="width:110px">到期日</th><th style="width:80px">状态</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>' +
+    '<div style="margin-top:12px;color:#909399;font-size:12px">卡只是权益（次数 / 有效期），余额在会员钱包里，所有卡共用。约课时先扣次数卡（先到期、快用完的优先），没有可用次数卡再扣不限次的月/季/年卡，一张卡都没有才按单节价从钱包扣。</div>',
+    '<button class="success" id="cardNew">给会员开卡</button><button id="modalClose">关闭</button>');
+  document.getElementById('cardNew').onclick = () => openCardForm(memberId, name, close);
+  document.getElementById('walletRecharge').onclick = () => openWalletRecharge(memberId, name, close);
+}
+
+/* 后台开卡：次数、初始余额、有效期都由店长填，remainCount 直接等于总次数 */
+/* 后台开卡：两种用法——① 直接选卡项（月卡/季卡/年卡/次数卡）自动带出次数和到期日；
+   ② 选「手动填写」，前台临时办卡时自己填。次数填 -1 表示不限次（时长卡）。 */
+async function openCardForm(memberId, memberName, closeParent) {
+  closeParent();
+  const pad = n => String(n).padStart(2, '0');
+  const addDays = d => {
+    const t = new Date();
+    t.setDate(t.getDate() + Number(d || 365));
+    return t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate());
+  };
+  let presets = [];
+  try { presets = (await req('/api/course/setmeal/list')) || []; } catch (e) { presets = []; }
+  const presetOpts = presets.map(s =>
+    '<option value="' + s.id + '">' + esc(s.name) + ' · ' +
+    (s.type === 2 ? '不限次' : s.totalTimes + ' 次') + ' · ' + s.validDays + ' 天 · ¥' + s.price + '</option>'
+  ).join('');
+  const close = openModal('给「' + memberName + '」开卡',
+    '<div class="form-row"><label>卡种</label><select id="ncPreset">' +
+      '<option value="">手动填写（前台临时办卡）</option>' + presetOpts + '</select></div>' +
+    '<div class="form-row"><label>卡名</label><input id="ncName" placeholder="如：10 次卡 / 月卡" /></div>' +
+    '<div class="form-row"><label>总次数</label><input type="number" id="ncCount" min="-1" max="999" value="10" />' +
+      '<span style="margin-left:8px;color:#8a8f99;font-size:12px">填 -1 表示不限次</span></div>' +
+    '<div class="form-row"><label>充入钱包</label><input type="number" id="ncBalance" min="0" step="0.01" value="0" />' +
+      '<span style="margin-left:8px;color:#8a8f99;font-size:12px">余额记在会员钱包，不记在卡上；填 0 表示只开卡不充钱</span></div>' +
+    '<div class="form-row"><label>有效期</label><input type="date" id="ncExpire" value="' + addDays(365) + '" /></div>' +
+    '<div class="login-tip">选卡种会自动带出卡名、次数、到期日，也可手动改；有效期留空表示长期。</div>',
+    '<button id="modalClose">取消</button><button class="primary" id="ncSave">开卡</button>');
+
+  document.getElementById('ncPreset').onchange = () => {
+    const s = presets.find(x => String(x.id) === String(document.getElementById('ncPreset').value));
+    if (!s) return;
+    document.getElementById('ncName').value = s.name;
+    document.getElementById('ncCount').value = (s.type === 2 || !s.totalTimes) ? -1 : s.totalTimes;
+    document.getElementById('ncExpire').value = addDays(s.validDays);
+  };
+
+  document.getElementById('ncSave').onclick = async () => {
+    const cardName = document.getElementById('ncName').value.trim();
+    const totalCount = Number(document.getElementById('ncCount').value);
+    const balance = Number(document.getElementById('ncBalance').value || 0);
+    const expireDate = document.getElementById('ncExpire').value;
+    if (!cardName) { toast('先填卡名或选卡种', 'warn'); return; }
+    if (!Number.isFinite(totalCount) || totalCount === 0) { toast('总次数填 -1 表示不限次，次数卡至少 1 次', 'warn'); return; }
+    if (balance < 0) { toast('充入钱包的金额不能为负数', 'warn'); return; }
+    try {
+      await req('/api/member/' + memberId + '/card', {
+        method: 'POST',
+        body: { cardName: cardName, totalCount: totalCount, balance: balance, expireDate: expireDate || null }
+      });
+      toast('开卡成功：' + cardName + '，' + (totalCount < 0 ? '不限次' : totalCount + ' 次'));
+      close();
+      showCards(memberId, memberName);
+    } catch (e) { /* req 已提示 */ }
+  };
+}
+
+function openWalletRecharge(memberId, memberName, closeParent) {
+  closeParent();
+  const close = openModal('钱包充值 · ' + memberName,
+    '<div class="form-row"><label>金额</label><input type="number" id="wrAmount" min="0.01" step="0.01" value="500" /></div>' +
+    '<div style="color:#909399;font-size:12px">模拟前台收了钱：店长在后台把现金充进该会员的钱包，办卡、约课、买商品都从这一个余额扣</div>',
+    '<button id="modalClose">取消</button><button class="primary" id="wrSave">充值</button>');
+  document.getElementById('wrSave').onclick = async () => {
+    const amount = document.getElementById('wrAmount').value;
+    const left = await req('/api/member/' + memberId + '/wallet/recharge?amount=' + amount, { method: 'POST' });
+    toast('充值成功，钱包余额 ¥' + Number(left).toFixed(2));
+    close();
+    showCards(memberId, memberName);
+  };
+}
+
+/* =========================================================================
+   课程 / 排课
+   ========================================================================= */
+async function loadCourses() {
+  const cBody = document.getElementById('courseBody');
+  const sBody = document.getElementById('scheduleBody');
+  try {
+    // 后台看全部（含停用的），移动端只看启用
+    const page = await req('/api/course/admin/page?page=1&size=100');
+    const courses = (page && page.list) || [];
+    cBody.innerHTML = courses.map(c =>
+      '<tr><td>' + c.id + '</td><td>' + esc(c.name) + '</td><td>' + c.duration + '</td>' +
+      '<td class="money">¥' + Number(c.price || 0).toFixed(2) + '</td><td>' + esc(c.intro) + '</td>' +
+      '<td><span class="tag ' + (c.status === 1 ? 'green' : 'gray') + '">' + (c.status === 1 ? '启用' : '停用') + '</span></td>' +
+      '<td><button class="link" data-course-edit="' + c.id + '">编辑</button>' +
+      '<button class="link" data-course-toggle="' + c.id + '" data-status="' + c.status + '">' +
+      (c.status === 1 ? '停用' : '启用') + '</button>' +
+      '<button class="link danger" data-course-del="' + c.id + '">删除</button></td></tr>'
+    ).join('') || '<tr><td colspan="7" class="empty">没有课程</td></tr>';
+    cBody.querySelectorAll('[data-course-edit]').forEach(btn => {
+      btn.onclick = () => openCourseForm(courses.find(x => String(x.id) === btn.dataset.courseEdit));
+    });
+    cBody.querySelectorAll('[data-course-toggle]').forEach(btn => {
+      btn.onclick = () => toggleCourse(btn.dataset.courseToggle, Number(btn.dataset.status));
+    });
+    cBody.querySelectorAll('[data-course-del]').forEach(btn => {
+      btn.onclick = () => deleteCourse(btn.dataset.courseDel);
+    });
+
+    const schedules = await req('/api/course/schedule/list?all=1');
+    sBody.innerHTML = (schedules || []).map(s =>
+      '<tr><td>' + s.id + '</td><td>' + esc(s.courseName) + '</td><td>' + esc(s.coachName) + '</td>' +
+      '<td>' + fmt(s.startTime) + '</td>' +
+      '<td><span class="tag ' + (s.booked >= s.capacity ? 'red' : 'green') + '">' + s.booked + '/' + s.capacity + '</span></td>' +
+      '<td>' + scheduleStatusTag(s) + '</td>' +
+      '<td><button class="link" data-sched-edit="' + s.id + '">编辑</button></td></tr>'
+    ).join('') || '<tr><td colspan="7" class="empty">没有排课</td></tr>';
+    sBody.querySelectorAll('[data-sched-edit]').forEach(btn => {
+      btn.onclick = () => openScheduleForm((schedules || []).find(x => String(x.id) === btn.dataset.schedEdit));
+    });
+  } catch (e) {
+    cBody.innerHTML = '<tr><td colspan="7" class="empty">加载失败</td></tr>';
+    sBody.innerHTML = '<tr><td colspan="7" class="empty">加载失败</td></tr>';
+  }
+}
+
+/* 课程模板维护：新增/编辑同一套表单，已有排课在用的课只允许停用 */
+function openCourseForm(course) {
+  const c = course || {};
+  const close = openModal(course ? '编辑课程 · ' + esc(c.name) : '新增课程',
+    '<div class="form-row"><label>课程名称</label><input id="ccName" value="' + esc(c.name || '') + '" placeholder="如：核心训练" /></div>' +
+    '<div class="form-row"><label>难度</label><select id="ccDiff">' +
+      '<option value="1"' + (c.difficulty === 1 ? ' selected' : '') + '>初级</option>' +
+      '<option value="2"' + (c.difficulty === 2 ? ' selected' : '') + '>中级</option>' +
+      '<option value="3"' + (c.difficulty === 3 ? ' selected' : '') + '>高级</option></select></div>' +
+    '<div class="form-row"><label>时长(分钟)</label><input type="number" id="ccDuration" min="1" value="' + (c.duration || 45) + '" /></div>' +
+    '<div class="form-row"><label>单节价格</label><input type="number" id="ccPrice" min="1" step="0.01" value="' + (c.price || 199) + '" />' +
+      '<span style="margin-left:8px;color:#8a8f99;font-size:12px">没次卡的会员约课按这个价从钱包扣</span></div>' +
+    '<div class="form-row"><label>简介</label><input id="ccIntro" value="' + esc(c.intro || '') + '" placeholder="一句话说明练什么" /></div>' +
+    '<div class="login-tip">同名课程会被拦下；时长和价格必须大于 0。</div>',
+    '<button id="modalClose">取消</button><button class="primary" id="ccSave">保存</button>');
+  document.getElementById('ccSave').onclick = async () => {
+    const body = {
+      id: c.id || null,
+      name: document.getElementById('ccName').value.trim(),
+      difficulty: Number(document.getElementById('ccDiff').value),
+      duration: Number(document.getElementById('ccDuration').value),
+      price: Number(document.getElementById('ccPrice').value),
+      intro: document.getElementById('ccIntro').value.trim(),
+      status: c.status === undefined ? 1 : c.status
+    };
+    if (!body.name) { toast('先填课程名称', 'warn'); return; }
+    try {
+      await req('/api/course/admin/save', { method: 'POST', body: body });
+      toast(course ? '课程已更新' : '课程已新增');
+      close();
+      loadCourses();
+    } catch (e) { /* req 已提示 */ }
+  };
+}
+
+async function toggleCourse(id, currentStatus) {
+  const next = currentStatus === 1 ? 0 : 1;
+  confirmBox(next === 1 ? '确定启用这门课吗？' : '停用后前台不再展示，也不能再给它排课，确定吗？', async () => {
+    try {
+      await req('/api/course/admin/' + id + '/status?status=' + next, { method: 'PUT' });
+      toast(next === 1 ? '已启用' : '已停用');
+      loadCourses();
+    } catch (e) { /* req 已提示 */ }
+  }, next === 1 ? '确定启用' : '确定停用');
+}
+
+function deleteCourse(id) {
+  confirmBox('删除课程会从课程模板里移除，已有排课的课删不掉（只能停用）。确定吗？', async () => {
+    try {
+      await req('/api/course/admin/' + id, { method: 'DELETE' });
+      toast('课程已删除');
+      loadCourses();
+    } catch (e) { /* req 已提示 */ }
+  }, '确定删除');
+}
+
+/* =========================================================================
+   钱包流水
+   余额只有一个数字，扣了多少、为什么扣，只能从这张流水里看。
+   ========================================================================= */
+const BIZ_TEXT = { 1: '充值', 2: '买卡', 3: '商城消费', 4: '约课消费', 5: '商品退款', 6: '预约退款' };
+let walletPage = 1;
+async function loadWallet(p) {
+  walletPage = p || walletPage || 1;
+  const body = document.getElementById('walletBody');
+  body.innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>';
+  const memberId = document.getElementById('walletMemberId').value.trim();
+  const type = document.getElementById('walletBizType').value;
+  let qs = 'page=' + walletPage + '&size=10';
+  if (memberId) qs += '&memberId=' + encodeURIComponent(memberId);
+  if (type) qs += '&bizType=' + encodeURIComponent(type);
+  try {
+    const data = await req('/api/member/wallet/log/page?' + qs);
+    const list = (data && data.list) || [];
+    body.innerHTML = list.map(l => {
+      const amt = Number(l.amount || 0);
+      return '<tr><td>' + l.id + '</td><td>' + fmt(l.createTime) + '</td><td>' + l.memberId + '</td>' +
+        '<td>' + (BIZ_TEXT[l.bizType] || '其他') + '</td>' +
+        '<td class="money" style="color:' + (amt < 0 ? '#c45656' : '#2e7d32') + '">' +
+        (amt < 0 ? '-' : '+') + '¥' + Math.abs(amt).toFixed(2) + '</td>' +
+        '<td class="money">¥' + Number(l.balanceAfter || 0).toFixed(2) + '</td>' +
+        '<td>' + (l.refId || '-') + '</td><td>' + esc(l.remark || '') + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">没有流水（先充一次值或买一张卡试试）</td></tr>';
+    renderPager(document.getElementById('walletPager'), (data && data.total) || 0, walletPage, 10, loadWallet);
+  } catch (e) {
+    body.innerHTML = '<tr><td colspan="8" class="empty">加载失败</td></tr>';
+  }
+}
+
+/* =========================================================================
+   数据概览
+   全用现成的分页接口取 total，不为一个后台首页新增聚合接口。
+   ========================================================================= */
+async function loadDashboard() {
+  const grid = document.getElementById('statGrid');
+  grid.innerHTML = '<div class="empty">加载中…</div>';
+  try {
+    // 串行拿，避免同一路由瞬间打太多次（网关每个服务限 5 次/秒）
+    const memberPage = await req('/api/member/page?page=1&size=1');
+    const orderAll = await req('/api/order/page?page=1&size=1');
+    const orderUnpaid = await req('/api/order/page?page=1&size=1&status=0');
+    const bookings = await req('/api/order/booking/page?page=1&size=1');
+    const products = await req('/api/shop/product/admin/page?page=1&size=1');
+    const schedules = await req('/api/course/schedule/list?all=1');
+
+    const sList = schedules || [];
+    // 概览只看"未来"的课：昨天的课还挂在可约排课里，数字就假了
+    const nowMs = Date.now();
+    const future = sList.filter(s => s.startTime && new Date(String(s.startTime)).getTime() > nowMs);
+    const open = future.filter(s => s.status === 1 && s.booked < s.capacity).length;
+    const seats = future.reduce((n, s) => n + Math.max(0, (s.capacity || 0) - (s.booked || 0)), 0);
+
+    // 营收相关的四个数字（营业额/今日/净营收/钱包余额）来自 member 服务的聚合接口：
+    // 会员钱包是唯一资金池，流水表里已经记了每一笔买卡、商城、约课的支出，直接 sum 就是营收
+    let stats = null;
+    try { stats = await req('/api/member/wallet/log/stats'); } catch (e) { stats = null; }
+    const money2 = v => '¥' + Number(v || 0).toFixed(2);
+
+    const cards = [
+      { label: '累计营业额', value: stats ? money2(stats.consumeTotal) : '—', sub: '买卡 + 商城 + 约课 的消费合计', cls: 'green' },
+      { label: '今日营业额', value: stats ? money2(stats.consumeToday) : '—', sub: '今天 0 点到现在', cls: 'green' },
+      { label: '净营收', value: stats ? money2(stats.netRevenue) : '—', sub: '营业额扣除已退回的 ' + (stats ? money2(stats.refundTotal) : '¥0.00'), cls: 'purple' },
+      { label: '钱包余额总量', value: stats ? money2(stats.balanceTotal) : '—', sub: '会员还没花掉的预收款（负债）', cls: 'orange' },
+      { label: '会员总数', value: memberPage.total || 0, sub: '含店长账号', cls: '' },
+      { label: '订单总数', value: orderAll.total || 0, sub: '含待支付与已支付', cls: '' },
+      { label: '待支付订单', value: orderUnpaid.total || 0, sub: '需要跟进催付', cls: 'orange' },
+      { label: '预约总数', value: bookings.total || 0, sub: '含已取消', cls: '' },
+      { label: '在售商品', value: products.total || 0, sub: '上架 + 下架', cls: '' },
+      { label: '可约排课', value: open, sub: '未来 ' + future.length + ' 节，余 ' + seats + ' 个名额', cls: 'green' }
+    ];
+    grid.innerHTML = cards.map(c =>
+      '<div class="stat-card ' + c.cls + '">' +
+        '<div class="label">' + c.label + '</div>' +
+        '<div class="value">' + c.value + '</div>' +
+        '<div class="sub">' + c.sub + '</div>' +
+      '</div>').join('');
+  } catch (e) {
+    grid.innerHTML = '<div class="empty">加载失败，检查网关和服务是否在线</div>';
+  }
+}
+
+/* =========================================================================
+   新增 / 编辑排课：选课程/教练 → 填时间和名额
+   新增走 POST /api/course/schedule/save，编辑走 PUT /api/course/schedule/{id}
+   编辑时已约人数不能减到比它小，时间也不能改到过去（后端也会再拦一次）
+   ========================================================================= */
+async function openScheduleForm(sched) {
+  const isEdit = !!sched;
+  let courses = [], coaches = [];
+  try {
+    courses = await req('/api/course/list');
+    coaches = await req('/api/course/coach/list');
+  } catch (e) { return; }
+
+  const courseOpts = (courses || []).map(c =>
+    '<option value="' + c.id + '" data-duration="' + c.duration + '" data-price="' + c.price + '"' +
+    (isEdit && c.id === sched.courseId ? ' selected' : '') + '>' +
+    esc(c.name) + '（' + c.duration + ' 分钟 / ¥' + c.price + '）</option>').join('');
+  const coachOpts = (coaches || []).map(c =>
+    '<option value="' + c.id + '"' + (isEdit && c.id === sched.coachId ? ' selected' : '') + '>' +
+    esc(c.name) + '</option>').join('');
+
+  // 默认给个明天同一时间的值，省得手敲
+  const t = new Date(Date.now() + 86400000);
+  const pad = n => String(n).padStart(2, '0');
+  const defTime = t.getFullYear() + '-' + pad(t.getMonth() + 1) + '-' + pad(t.getDate()) +
+                  'T' + pad(t.getHours()) + ':00';
+  // 后端返回的是 2026-12-14T19:00:00，datetime-local 只认到分钟
+  const timeVal = isEdit && sched.startTime ? String(sched.startTime).substring(0, 16) : defTime;
+  const booked = isEdit ? (sched.booked || 0) : 0;
+
+  const close = openModal(isEdit ? '编辑排课 #' + sched.id : '新增排课',
+    '<div class="form-row"><label>课程</label><select id="scCourse">' + courseOpts + '</select></div>' +
+    '<div class="form-row"><label>教练</label><select id="scCoach">' + coachOpts + '</select></div>' +
+    '<div class="form-row"><label>开课时间</label><input type="datetime-local" id="scTime" value="' + timeVal + '" /></div>' +
+    '<div class="form-row"><label>时长(分)</label><input type="number" id="scDuration" min="1" value="' + (isEdit ? sched.duration : '') + '" /></div>' +
+    '<div class="form-row"><label>价格</label><input type="number" id="scPrice" step="0.01" min="0" value="' + (isEdit ? sched.price : '') + '" /></div>' +
+    '<div class="form-row"><label>名额</label><input type="number" id="scCapacity" min="1" value="' + (isEdit ? sched.capacity : 8) + '" /></div>' +
+    '<div class="login-tip">' + (isEdit
+      ? '这节已经约了 ' + booked + ' 人：名额不能小于这个数，时间也不能改到过去；已约人数不会因为编辑而变化。'
+      : '新排课的已约人数固定从 0 开始；名额一上架就按填的数字算。') + '</div>',
+    '<button class="success" id="scSubmit">' + (isEdit ? '保存修改' : '保存') + '</button><button id="modalClose">取消</button>');
+
+  // 换课程时把时长和价格带出来（改过也没关系，以最后填的为准）
+  const syncFromCourse = () => {
+    const opt = document.getElementById('scCourse').selectedOptions[0];
+    if (!opt) return;
+    document.getElementById('scDuration').value = opt.dataset.duration;
+    document.getElementById('scPrice').value = opt.dataset.price;
+  };
+  document.getElementById('scCourse').onchange = syncFromCourse;
+  if (!isEdit) syncFromCourse();
+
+  document.getElementById('scSubmit').onclick = async () => {
+    const body = {
+      courseId: Number(document.getElementById('scCourse').value),
+      coachId: Number(document.getElementById('scCoach').value),
+      startTime: document.getElementById('scTime').value,
+      duration: Number(document.getElementById('scDuration').value),
+      price: Number(document.getElementById('scPrice').value),
+      capacity: Number(document.getElementById('scCapacity').value)
+    };
+    if (!body.startTime) { toast('先选开课时间', 'warn'); return; }
+    if (!body.capacity || body.capacity < 1) { toast('名额至少 1 个', 'warn'); return; }
+    if (isEdit && body.capacity < booked) {
+      toast('已经约了 ' + booked + ' 人，名额不能小于 ' + booked, 'warn'); return;
+    }
+    try {
+      if (isEdit) {
+        await req('/api/course/schedule/' + sched.id, { method: 'PUT', body: body });
+        toast('排课已修改');
+      } else {
+        await req('/api/course/schedule/save', { method: 'POST', body: body });
+        toast('排课已新增，名额 ' + body.capacity);
+      }
+      close();
+      loadCourses();
+    } catch (e) { /* req 里已经 toast 过了 */ }
+  };
+}
+
+/* =========================================================================
+   商品
+   ========================================================================= */
+let productPage = 1;
+const productSize = 8;
+let productList = [];
+
+async function loadProducts(p) {
+  productPage = p;
+  const kw = document.getElementById('productKeyword').value.trim();
+  const cat = document.getElementById('productCategory').value;
+  const body = document.getElementById('productBody');
+  body.innerHTML = '<tr><td colspan="7" class="empty">加载中…</td></tr>';
+  try {
+    if (!catCache.length) { await loadCatCache(); }
+    let url = '/api/shop/product/admin/page?page=' + p + '&size=' + productSize;
+    if (kw) url += '&keyword=' + encodeURIComponent(kw);
+    if (cat) url += '&category=' + cat;
+    const data = await req(url);
+    const list = data.list || [];
+    productList = list;
+    body.innerHTML = list.map(x =>
+      '<tr><td>' + x.id + '</td><td>' + esc(x.name) + '</td><td>' + categoryText(x.category) + '</td>' +
+      '<td class="money">¥' + Number(x.price || 0).toFixed(2) + '</td><td>' + x.stock + '</td>' +
+      '<td><span class="tag ' + (x.status === 1 ? 'green' : 'gray') + '">' + (x.status === 1 ? '在售' : '已下架') + '</span></td>' +
+      '<td>' +
+        '<button class="link" data-edit="' + x.id + '">编辑</button>' +
+        '<button class="link" data-stock="' + x.id + '" data-name="' + esc(x.name) + '" data-num="' + x.stock + '">改库存</button>' +
+        '<button class="link ' + (x.status === 1 ? 'danger' : '') + '" data-toggle="' + x.id + '" data-status="' + x.status + '">' +
+          (x.status === 1 ? '下架' : '上架') +
+        '</button>' +
+        '<button class="link danger" data-del="' + x.id + '" data-name="' + esc(x.name) + '">删除</button>' +
+      '</td></tr>'
+    ).join('') || '<tr><td colspan="7" class="empty">没有商品</td></tr>';
+
+    body.querySelectorAll('[data-edit]').forEach(b => {
+      b.onclick = () => openEditProduct(b.dataset.edit);
+    });
+    body.querySelectorAll('[data-del]').forEach(b => {
+      b.onclick = () => deleteProduct(b.dataset.del, b.dataset.name);
+    });
+    body.querySelectorAll('[data-stock]').forEach(b => {
+      b.onclick = () => openStock(b.dataset.stock, b.dataset.name, b.dataset.num);
+    });
+    body.querySelectorAll('[data-toggle]').forEach(b => {
+      b.onclick = () => toggleStatus(b.dataset.toggle, Number(b.dataset.status));
+    });
+    renderPager(document.getElementById('productPager'), data.total || 0, p, productSize, loadProducts);
+  } catch (e) { body.innerHTML = '<tr><td colspan="7" class="empty">加载失败</td></tr>'; }
+}
+
+function openStock(id, name, stock) {
+  const close = openModal('修改库存 · ' + name,
+    '<div class="form-row"><label>库存</label><input type="number" id="stockInput" min="0" value="' + stock + '" /></div>',
+    '<button id="modalClose">取消</button><button class="primary" id="stockSave">保存</button>');
+  document.getElementById('stockSave').onclick = async () => {
+    const v = document.getElementById('stockInput').value;
+    await req('/api/shop/product/' + id + '/stock?stock=' + v, { method: 'PUT' });
+    toast('库存已更新');
+    close();
+    loadProducts(productPage);
+  };
+}
+
+async function toggleStatus(id, status) {
+  const next = status === 1 ? 0 : 1;
+  await req('/api/shop/product/' + id + '/status?status=' + next, { method: 'PUT' });
+  toast(next === 1 ? '已上架' : '已下架');
+  loadProducts(productPage);
+}
+
+// 删除是逻辑删除（product.deleted=1），历史订单里的商品名还在，不会变成"已删除商品"
+function deleteProduct(id, name) {
+  confirmBox('删除后这个商品从商城和列表里都不再出现（历史订单记录保留）。确定删除「' + name + '」吗？', async () => {
+    await req('/api/shop/product/' + id, { method: 'DELETE' });
+    toast('已删除');
+    loadProducts(productPage);
+  }, '确认删除');
+}
+
+function openEditProduct(id) {
+  const x = productList.find(p => String(p.id) === String(id));
+  if (!x) { toast('商品信息已过期，刷新后再试', 'warn'); return; }
+  const close = openModal('编辑商品 · ' + x.name,
+    '<div class="form-row"><label>商品名</label><input type="text" id="epName" value="' + esc(x.name) + '" /></div>' +
+    '<div class="form-row"><label>分类</label><select id="epCategory">' +
+      catOptionHtml(x.category, false) +
+    '</select></div>' +
+    '<div class="form-row"><label>价格</label><input type="number" id="epPrice" value="' + x.price + '" min="0.01" step="0.01" /></div>' +
+    '<div class="form-row"><label>描述</label><textarea id="epDesc" rows="3">' + esc(x.description || '') + '</textarea></div>' +
+    '<div class="form-row"><label></label><span style="color:#8a8f99;font-size:12px">库存请用列表里的「改库存」，上下架用「下架/上架」</span></div>',
+    '<button id="modalClose">取消</button><button class="primary" id="epSave">保存</button>');
+  document.getElementById('epSave').onclick = async () => {
+    const name = document.getElementById('epName').value.trim();
+    const price = Number(document.getElementById('epPrice').value);
+    if (!name) { toast('商品名不能为空', 'warn'); return; }
+    if (!(price > 0)) { toast('价格必须大于 0', 'warn'); return; }
+    await req('/api/shop/product/' + x.id, {
+      method: 'PUT',
+      body: {
+        name: name,
+        category: Number(document.getElementById('epCategory').value),
+        price: price,
+        description: document.getElementById('epDesc').value
+      }
+    });
+    toast('已保存');
+    close();
+    loadProducts(productPage);
+  };
+}
+
+function openNewProduct() {  const close = openModal('上架新商品',
+    '<div class="form-row"><label>商品名</label><input type="text" id="npName" /></div>' +
+    '<div class="form-row"><label>分类</label><select id="npCategory">' +
+      catOptionHtml('', false) + '</select></div>' +
+    '<div class="form-row"><label>价格</label><input type="number" id="npPrice" value="0" min="0" step="0.01" /></div>' +
+    '<div class="form-row"><label>库存</label><input type="number" id="npStock" value="0" min="0" /></div>' +
+    '<div class="form-row"><label>描述</label><textarea id="npDesc" rows="2"></textarea></div>',
+    '<button id="modalClose">取消</button><button class="primary" id="npSave">上架</button>');
+  document.getElementById('npSave').onclick = async () => {
+    const name = document.getElementById('npName').value.trim();
+    if (!name) { toast('先填商品名', 'warn'); return; }
+    await req('/api/shop/product/save', {
+      method: 'POST',
+      body: {
+        name: name,
+        category: Number(document.getElementById('npCategory').value),
+        price: Number(document.getElementById('npPrice').value),
+        stock: Number(document.getElementById('npStock').value),
+        description: document.getElementById('npDesc').value,
+        status: 1
+      }
+    });
+    toast('已上架');
+    close();
+    loadProducts(1);
+  };
+}
+
+/* =========================================================================
+   分类管理
+   ========================================================================= */
+let categoryRows = [];
+
+async function loadCategoryPage() {
+  const body = document.getElementById('categoryBody');
+  body.innerHTML = '<tr><td colspan="5" class="empty">加载中…</td></tr>';
+  try {
+    const data = await req('/api/shop/category/admin/page?page=1&size=50&type=1');
+    categoryRows = data.list || [];
+    body.innerHTML = categoryRows.map(c =>
+      '<tr><td>' + c.id + '</td><td>' + esc(c.name) + '</td><td>' + (c.sort || 0) + '</td>' +
+      '<td><span class="tag ' + (c.status === 1 ? 'green' : 'gray') + '">' + (c.status === 1 ? '启用' : '停用') + '</span></td>' +
+      '<td>' +
+        '<button class="link" data-cedit="' + c.id + '">编辑</button>' +
+        '<button class="link ' + (c.status === 1 ? 'danger' : '') + '" data-ctoggle="' + c.id + '" data-status="' + c.status + '">' +
+          (c.status === 1 ? '停用' : '启用') + '</button>' +
+        '<button class="link danger" data-cdel="' + c.id + '" data-name="' + esc(c.name) + '">删除</button>' +
+      '</td></tr>'
+    ).join('') || '<tr><td colspan="5" class="empty">还没有分类</td></tr>';
+    body.querySelectorAll('[data-cedit]').forEach(b => { b.onclick = () => openCategoryForm(b.dataset.cedit); });
+    body.querySelectorAll('[data-ctoggle]').forEach(b => { b.onclick = () => toggleCategory(b.dataset.ctoggle, Number(b.dataset.status)); });
+    body.querySelectorAll('[data-cdel]').forEach(b => { b.onclick = () => deleteCategory(b.dataset.cdel, b.dataset.name); });
+  } catch (e) { body.innerHTML = '<tr><td colspan="5" class="empty">加载失败</td></tr>'; }
+}
+
+function openCategoryForm(id) {
+  const c = id ? categoryRows.find(x => String(x.id) === String(id)) : { name: '', sort: 1 };
+  if (id && !c) { toast('分类信息已过期，刷新后再试', 'warn'); return; }
+  const close = openModal(id ? ('编辑分类 · ' + c.name) : '新增分类',
+    '<div class="form-row"><label>分类名</label><input type="text" id="cfName" value="' + esc(c.name) + '" /></div>' +
+    '<div class="form-row"><label>排序</label><input type="number" id="cfSort" value="' + (c.sort || 1) + '" min="0" /></div>' +
+    '<div class="form-row"><label></label><span style="color:#8a8f99;font-size:12px">数字越小越靠前，移动端筛选栏按这个顺序排</span></div>',
+    '<button id="modalClose">取消</button><button class="primary" id="cfSave">保存</button>');
+  document.getElementById('cfSave').onclick = async () => {
+    const name = document.getElementById('cfName').value.trim();
+    if (!name) { toast('分类名不能为空', 'warn'); return; }
+    const payload = { name: name, type: 1, sort: Number(document.getElementById('cfSort').value) || 0, status: 1 };
+    if (id) payload.id = Number(id);
+    await req('/api/shop/category/admin/save', { method: 'POST', body: payload });
+    toast('已保存');
+    close();
+    loadCategoryPage();
+    loadCatCache();          // 商品页的筛选下拉跟着刷新
+  };
+}
+
+async function toggleCategory(id, status) {
+  const next = status === 1 ? 0 : 1;
+  await req('/api/shop/category/admin/' + id + '/status?status=' + next, { method: 'PUT' });
+  toast(next === 1 ? '已启用' : '已停用');
+  loadCategoryPage();
+  loadCatCache();
+}
+
+function deleteCategory(id, name) {
+  confirmBox('删除分类「' + name + '」。如果这个分类下还有商品，后台会拒绝删除并提示你，先把商品改到别的分类。', async () => {
+    await req('/api/shop/category/admin/' + id, { method: 'DELETE' });
+    toast('已删除');
+    loadCategoryPage();
+    loadCatCache();
+  }, '确认删除');
+}
+
+/* =========================================================================
+   卡项管理（次数卡 / 时长卡）
+   ========================================================================= */
+let setmealRows = [];
+const cardTypeText = t => (t === 2 ? '时长卡' : '次数卡');
+const cardTimesText = s => (s.type === 2 || !s.totalTimes ? '不限次' : s.totalTimes + ' 次');
+
+async function loadSetmealPage() {
+  const body = document.getElementById('setmealBody');
+  body.innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>';
+  try {
+    const data = await req('/api/course/setmeal/admin/page?page=1&size=50');
+    setmealRows = data.list || [];
+    body.innerHTML = setmealRows.map(s =>
+      '<tr><td>' + s.id + '</td><td>' + esc(s.name) + '</td>' +
+      '<td><span class="tag blue">' + cardTypeText(s.type) + '</span></td>' +
+      '<td class="money">¥' + Number(s.price || 0).toFixed(2) + '</td><td>' + cardTimesText(s) + '</td><td>' + s.validDays + ' 天</td>' +
+      '<td><span class="tag ' + (s.status === 1 ? 'green' : 'gray') + '">' + (s.status === 1 ? '起售' : '停售') + '</span></td>' +
+      '<td>' +
+        '<button class="link" data-sedit="' + s.id + '">编辑</button>' +
+        '<button class="link" data-sitems="' + s.id + '" data-name="' + esc(s.name) + '">明细</button>' +
+        '<button class="link ' + (s.status === 1 ? 'danger' : '') + '" data-stoggle="' + s.id + '" data-status="' + s.status + '">' +
+          (s.status === 1 ? '停售' : '起售') + '</button>' +
+        '<button class="link danger" data-sdel="' + s.id + '" data-name="' + esc(s.name) + '">删除</button>' +
+      '</td></tr>'
+    ).join('') || '<tr><td colspan="8" class="empty">还没有卡项</td></tr>';
+    body.querySelectorAll('[data-sedit]').forEach(b => { b.onclick = () => openSetmealForm(b.dataset.sedit); });
+    body.querySelectorAll('[data-sitems]').forEach(b => { b.onclick = () => showSetmealItems(b.dataset.sitems, b.dataset.name); });
+    body.querySelectorAll('[data-stoggle]').forEach(b => { b.onclick = () => toggleSetmeal(b.dataset.stoggle, Number(b.dataset.status)); });
+    body.querySelectorAll('[data-sdel]').forEach(b => { b.onclick = () => deleteSetmeal(b.dataset.sdel, b.dataset.name); });
+  } catch (e) { body.innerHTML = '<tr><td colspan="8" class="empty">加载失败</td></tr>'; }
+}
+
+function openSetmealForm(id) {
+  const s = id ? setmealRows.find(x => String(x.id) === String(id))
+              : { name: '', price: 0, type: 1, totalTimes: 10, validDays: 90, description: '', status: 1 };
+  if (id && !s) { toast('卡项信息已过期，刷新后再试', 'warn'); return; }
+  const type = s.type === 2 ? 2 : 1;
+  const close = openModal(id ? ('编辑卡项 · ' + s.name) : '新增卡项',
+    '<div class="form-row"><label>卡类型</label><select id="sfType">' +
+      '<option value="1"' + (type === 1 ? ' selected' : '') + '>次数卡（按次扣）</option>' +
+      '<option value="2"' + (type === 2 ? ' selected' : '') + '>时长卡（有效期内不限次）</option>' +
+    '</select></div>' +
+    '<div class="form-row"><label>卡项名</label><input type="text" id="sfName" value="' + esc(s.name) + '" /></div>' +
+    '<div class="form-row"><label>价格</label><input type="number" id="sfPrice" value="' + s.price + '" min="0.01" step="0.01" /></div>' +
+    '<div class="form-row"><label>次数</label><input type="number" id="sfTimes" value="' + (type === 2 ? 0 : s.totalTimes) + '" min="1" /></div>' +
+    '<div class="form-row"><label>有效天数</label><input type="number" id="sfDays" value="' + s.validDays + '" min="1" /></div>' +
+    '<div class="form-row"><label>描述</label><textarea id="sfDesc" rows="3">' + esc(s.description || '') + '</textarea></div>',
+    '<button id="modalClose">取消</button><button class="primary" id="sfSave">保存</button>');
+
+  const timesEl = document.getElementById('sfTimes');
+  const syncType = () => {
+    const t = Number(document.getElementById('sfType').value);
+    timesEl.disabled = (t === 2);
+    if (t === 2) timesEl.value = 0;
+  };
+  document.getElementById('sfType').onchange = syncType;
+  syncType();
+
+  document.getElementById('sfSave').onclick = async () => {
+    const name = document.getElementById('sfName').value.trim();
+    const price = Number(document.getElementById('sfPrice').value);
+    const t = Number(document.getElementById('sfType').value);
+    const times = t === 2 ? 0 : Number(timesEl.value);
+    const days = Number(document.getElementById('sfDays').value);
+    if (!name) { toast('卡项名不能为空', 'warn'); return; }
+    if (!(price > 0)) { toast('价格必须大于 0', 'warn'); return; }
+    if (t === 1 && !(times > 0)) { toast('次数卡的次数必须大于 0', 'warn'); return; }
+    if (!(days > 0)) { toast('有效天数必须大于 0', 'warn'); return; }
+    const payload = {
+      name: name, price: price, type: t, totalTimes: times, validDays: days,
+      description: document.getElementById('sfDesc').value, status: s.status || 1
+    };
+    if (id) payload.id = Number(id);
+    await req('/api/course/setmeal/admin/save', { method: 'POST', body: payload });
+    toast('已保存');
+    close();
+    loadSetmealPage();
+  };
+}
+
+// 课包的明细（含哪几门课、各几次）现在是种子数据 + 只读展示，不做页面上编辑
+async function showSetmealItems(id, name) {
+  const items = await req('/api/course/setmeal/' + id + '/items');
+  const rows = (items || []).map(i => '<tr><td>' + i.courseId + '</td><td>' + esc(i.courseName || '-') + '</td><td>' + i.times + ' 次</td></tr>').join('');
+  openModal('课包明细 · ' + name,
+    '<table><thead><tr><th style="width:80px">课程ID</th><th>课程名</th><th style="width:90px">次数</th></tr></thead>' +
+    '<tbody>' + (rows || '<tr><td colspan="3" class="empty">没有明细</td></tr>') + '</tbody></table>' +
+    '<div style="font-size:12px;color:#909399;margin-top:8px">这里是只读清单：这一项卡包含哪几门课、各几次，是开卡时按课包规则定下的。要调整包含的课程，需要改课包配置（课程服务侧），改名/改价/改次数天数用「编辑」即可。</div>');
+}
+
+async function toggleSetmeal(id, status) {
+  const next = status === 1 ? 0 : 1;
+  await req('/api/course/setmeal/admin/' + id + '/status?status=' + next, { method: 'PUT' });
+  toast(next === 1 ? '已起售' : '已停售');
+  loadSetmealPage();
+}
+
+function deleteSetmeal(id, name) {
+  confirmBox('删除后移动端不再展示这个课包（已买过的会员卡不受影响）。确定删除「' + name + '」吗？', async () => {
+    await req('/api/course/setmeal/admin/' + id, { method: 'DELETE' });
+    toast('已删除');
+    loadSetmealPage();
+  }, '确认删除');
+}
+
+/* =========================================================================
+   订单
+   ========================================================================= */
+let orderPage = 1;
+const orderSize = 8;
+
+async function loadOrders(p) {
+  orderPage = p;
+  const st = document.getElementById('orderStatus').value;
+  const body = document.getElementById('orderBody');
+  body.innerHTML = '<tr><td colspan="7" class="empty">加载中…</td></tr>';
+  try {
+    const data = await req('/api/order/page?page=' + p + '&size=' + orderSize + (st !== '' ? '&status=' + st : ''));
+    const list = data.list || [];
+    body.innerHTML = list.map(o =>
+      '<tr><td>' + o.id + '</td><td>' + esc(o.orderNo) + '</td>' +
+      '<td>' + esc(o.memberName || ('会员#' + o.memberId)) + '</td>' +
+      '<td class="money">¥' + Number(o.totalAmount || 0).toFixed(2) + '</td>' +
+      '<td><span class="tag ' + orderStatusCls(o.status) + '">' + orderStatusText(o.status) + '</span></td>' +
+      '<td>' + fmt(o.createTime) + '</td>' +
+      '<td>' +
+        '<button class="link" data-items="' + o.id + '" data-no="' + esc(o.orderNo) + '">查看明细</button>' +
+        (o.status === 0
+          ? '<button class="link" data-pay="' + o.id + '" data-mid="' + o.memberId + '" data-amount="' + o.totalAmount + '">余额支付</button>' +
+            '<button class="link danger" data-cancel-order="' + o.id + '">取消</button>'
+          : '') +
+        (o.status === 1
+          ? '<button class="link danger" data-refund="' + o.id + '" data-no="' + esc(o.orderNo) + '" data-amount="' + o.totalAmount + '">退款</button>'
+          : '') +
+      '</td></tr>'
+    ).join('') || '<tr><td colspan="7" class="empty">没有订单</td></tr>';
+    body.querySelectorAll('[data-items]').forEach(b => {
+      b.onclick = () => showItems(b.dataset.items, b.dataset.no);
+    });
+    body.querySelectorAll('[data-pay]').forEach(b => {
+      b.onclick = () => payOrder(b.dataset.pay, b.dataset.mid, b.dataset.amount);
+    });
+    body.querySelectorAll('[data-cancel-order]').forEach(b => {
+      b.onclick = () => cancelOrder(b.dataset.cancelOrder);
+    });
+    body.querySelectorAll('[data-refund]').forEach(b => {
+      b.onclick = () => refundOrder(b.dataset.refund, b.dataset.no, b.dataset.amount);
+    });
+    renderPager(document.getElementById('orderPager'), data.total || 0, p, orderSize, loadOrders);
+  } catch (e) { body.innerHTML = '<tr><td colspan="7" class="empty">加载失败</td></tr>'; }
+}
+
+// 余额支付：扣会员钱包余额 + 改订单状态，两个库一起提交（Seata）
+function payOrder(orderId, memberId, amount) {
+  confirmBox('确认用会员钱包余额支付 ¥' + amount + ' 吗？', async () => {
+    await req('/api/order/' + orderId + '/pay?memberId=' + memberId, { method: 'POST' });
+    toast('支付成功，已从会员钱包扣款');
+    loadOrders(orderPage);
+  }, '确认支付');
+}
+
+// 后台代会员撤单：只能撤待支付的，会把库存退回商品服务
+function cancelOrder(orderId) {
+  confirmBox('取消后商品库存会退回，订单不可恢复，确定吗？', async () => {
+    await req('/api/order/' + orderId + '/cancel', { method: 'POST' });
+    toast('订单已取消，库存已退回');
+    loadOrders(orderPage);
+  }, '确认取消');
+}
+
+// 已支付订单退款：商品退库 + 钱退回原卡 + 状态置已退款，三件事跨两个库一起提交
+function refundOrder(orderId, orderNo, amount) {
+  confirmBox('退款后会把 ¥' + Number(amount || 0).toFixed(2) +
+    ' 退回该会员的钱包，商品库存同步退回，且不可撤销。确定吗？',
+    async () => {
+      await req('/api/order/' + orderId + '/refund', { method: 'POST' });
+      toast('已退款 ¥' + amount + '，库存已退回');
+      loadOrders(orderPage);
+    }, '确认退款');
+}
+
+// 手动清一次超时未支付订单（定时任务每分钟也在跑，这里方便现场演示）
+document.getElementById('closeExpired').onclick = () => {
+  confirmBox('把超过 15 分钟还没付款的订单全部关闭（库存退回），确定吗？', async () => {
+    const n = await req('/api/order/close-expired', { method: 'POST' });
+    toast(n > 0 ? ('已关闭 ' + n + ' 笔超时订单') : '没有超时订单需要处理', n > 0 ? 'ok' : 'warn');    loadOrders(orderPage);
+  }, '开始清理');
+};
+
+async function showItems(orderId, orderNo) {  const items = await req('/api/order/' + orderId + '/items');
+  const rows = (items || []).map(i =>
+    '<tr><td>' + esc(i.productName) + '</td><td>¥' + Number(i.price || 0).toFixed(2) + '</td><td>' + i.num + '</td>' +
+    '<td class="money">¥' + Number(i.amount || 0).toFixed(2) + '</td></tr>'
+  ).join('') || '<tr><td colspan="4" class="empty">没有明细</td></tr>';
+  openModal('订单明细 · ' + orderNo,
+    '<table><thead><tr><th>商品</th><th style="width:110px">单价</th><th style="width:90px">数量</th><th style="width:120px">小计</th></tr></thead><tbody>' + rows + '</tbody></table>');
+}
+
+/* =========================================================================
+   预约
+   ========================================================================= */
+let bookingPage = 1;
+const bookingSize = 8;
+
+async function loadBookings(p) {
+  bookingPage = p;
+  const body = document.getElementById('bookingBody');
+  body.innerHTML = '<tr><td colspan="8" class="empty">加载中…</td></tr>';
+  try {
+    const data = await req('/api/order/booking/page?page=' + p + '&size=' + bookingSize);
+    const list = data.list || [];
+    body.innerHTML = list.map(b => {
+      // 用卡列：有卡就显示卡名，钱包付的写"钱包 ¥xx"，已取消的留空。
+      // 只写卡号（12/1/5）店长根本不知道是哪张卡。
+      const useCard = b.cardId
+        ? esc(b.cardName || ('卡 #' + b.cardId))
+        : (Number(b.payAmount) > 0 ? '钱包 ¥' + Number(b.payAmount).toFixed(2) : '-');
+      // 已取消/已完成的行不该再给"取消预约"按钮，点了只会报"预约不存在或已取消"
+      const op = b.status === 0
+        ? '<button class="link danger" data-cancel="' + b.id + '">取消预约</button>'
+        : '<span style="color:#c0c4cc">—</span>';
+      return '<tr><td>' + b.id + '</td>' +
+      '<td>' + esc(b.memberName || ('会员#' + b.memberId)) + '</td>' +
+      '<td>' + esc(b.courseName || '-') + '</td>' +
+      '<td>' + esc(b.coachName || '-') + '</td>' +
+      '<td>' + fmt(b.startTime) + '</td>' +
+      '<td>' + useCard + '</td>' +
+      '<td><span class="tag ' + (['green', 'gray', 'red'][b.status] || 'gray') + '">' + bookingStatus(b.status) + '</span></td>' +
+      '<td>' + op + '</td></tr>';
+    }).join('') || '<tr><td colspan="8" class="empty">没有预约</td></tr>';
+    body.querySelectorAll('[data-cancel]').forEach(b => {
+      b.onclick = () => cancelBooking(b.dataset.cancel);
+    });
+    renderPager(document.getElementById('bookingPager'), data.total || 0, p, bookingSize, loadBookings);
+  } catch (e) { body.innerHTML = '<tr><td colspan="8" class="empty">加载失败</td></tr>'; }
+}
+
+function cancelBooking(id) {
+  confirmBox('取消后会把名额和卡次数一起退回，确定吗？', async () => {
+    await req('/api/order/booking/' + id + '/cancel', { method: 'POST' });
+    toast('已取消，名额和次数已退回');
+    loadBookings(bookingPage);
+  }, '确认取消');
+}
+
+// 手动把"已经上完但还挂着待上课"的预约标成已完成（定时任务每分钟也在跑，这里方便现场演示）
+document.getElementById('finishBookings').onclick = () => {
+  confirmBox('把已经上完、还挂着“待上课”的预约统一标成“已完成”，确定吗？', async () => {
+    const n = await req('/api/order/finish-bookings', { method: 'POST' });
+    toast(n > 0 ? ('已标记 ' + n + ' 条为已完成') : '没有需要标记的预约', n > 0 ? 'ok' : 'warn');
+    loadBookings(bookingPage);
+  }, '开始标记');
+};
+
+/* =========================================================================
+   菜单切换与事件绑定
+   ========================================================================= */
+const TITLES = { dashboard: '数据概览', member: '会员管理', course: '课程与排课', product: '商品管理', category: '分类管理', setmeal: '卡项管理', order: '订单管理', booking: '预约管理', wallet: '钱包流水' };
+const LOADERS = { dashboard: loadDashboard, member: () => loadMembers(1), course: loadCourses, product: () => loadProducts(1), category: loadCategoryPage, setmeal: loadSetmealPage, order: () => loadOrders(1), booking: () => loadBookings(1), wallet: () => loadWallet(1) };
+
+document.querySelectorAll('.menu-item').forEach(item => {
+  item.onclick = () => {
+    const key = item.dataset.page;
+    document.querySelectorAll('.menu-item').forEach(m => m.classList.toggle('active', m === item));
+    document.querySelectorAll('section[id^="page-"]').forEach(s => s.classList.add('hidden'));
+    document.getElementById('page-' + key).classList.remove('hidden');
+    document.getElementById('pageTitle').textContent = TITLES[key];
+    LOADERS[key]();
+  };
+});
+
+document.getElementById('memberSearch').onclick = () => loadMembers(1);
+document.getElementById('memberReset').onclick = () => { document.getElementById('memberKeyword').value = ''; loadMembers(1); };
+document.getElementById('memberKeyword').onkeydown = e => { if (e.key === 'Enter') loadMembers(1); };
+document.getElementById('productSearch').onclick = () => loadProducts(1);
+document.getElementById('productReset').onclick = () => {
+  document.getElementById('productKeyword').value = '';
+  document.getElementById('productCategory').value = '';
+  loadProducts(1);
+};
+document.getElementById('productAdd').onclick = openNewProduct;
+document.getElementById('categoryAdd').onclick = () => openCategoryForm(null);
+document.getElementById('setmealAdd').onclick = () => openSetmealForm(null);
+document.getElementById('scheduleAdd').onclick = () => openScheduleForm();
+document.getElementById('courseAdd').onclick = () => openCourseForm(null);
+document.getElementById('walletSearch').onclick = () => loadWallet(1);
+document.getElementById('walletReset').onclick = () => {
+  document.getElementById('walletMemberId').value = '';
+  document.getElementById('walletBizType').value = '';
+  loadWallet(1);
+};
+document.getElementById('memberAdd').onclick = () => openMemberForm(null);
+document.getElementById('orderSearch').onclick = () => loadOrders(1);
+document.getElementById('bookingRefresh').onclick = () => loadBookings(1);
+
+/* =========================================================================
+   登录
+   ========================================================================= */
+async function doLogin() {
+  const phone = document.getElementById('loginPhone').value.trim();
+  const pwd = document.getElementById('loginPwd').value.trim();
+  if (!phone || !pwd) { toast('手机号和密码都要填', 'warn'); return; }
+  try {
+    // 登录接口是网关白名单，不需要带 token
+    const res = await fetch(API + '/api/member/login?phone=' + encodeURIComponent(phone) +
+                            '&password=' + encodeURIComponent(pwd), { method: 'POST' });
+    const json = await res.json();
+    if (json.code !== 200) { toast(json.message || '登录失败', 'err'); return; }
+    if (json.data.role !== 'ADMIN') { toast('这个账号是普通会员，进不了后台', 'err'); return; }
+    localStorage.setItem(TOKEN_KEY, json.data.token);
+    document.getElementById('loginMask').style.display = 'none';
+    toast('欢迎，' + json.data.nickname);
+    await loadCatCache();     // 分类下拉要用，先拉一次
+    loadMembers(1);
+  } catch (e) {
+    toast('网关没起来？先确认 7000 端口在线', 'err');
+  }
+}
+
+document.getElementById('loginBtn').onclick = doLogin;
+document.getElementById('loginPwd').onkeydown = e => { if (e.key === 'Enter') doLogin(); };
+document.getElementById('logoutBtn').onclick = () => {
+  localStorage.removeItem(TOKEN_KEY);
+  document.getElementById('loginMask').style.display = 'flex';
+};
+
+if (token()) { loadCatCache(); loadMembers(1); }   // 有 token 直接进（过期了会被 401 打回登录页）
+else document.getElementById('loginMask').style.display = 'flex';
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+server:
+  port: 8091
+
+spring:
+  application:
+    name: service-order
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        ip: 127.0.0.1
+    # Feign 日志：Boot 3 / Cloud 2023 前缀是 spring.cloud.openfeign
+    openfeign:
+      client:
+        config:
+          default:
+            logger-level: full
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/gym?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+  # Redis：下单防重复提交（同一个会员 + 同一个商品，3 秒内只允许提交一次）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+logging:
+  level:
+    com.apesource.order.feign: debug
+
+# ============ 待支付订单超时关闭 ============
+gym:
+  order:
+    pay-timeout-minutes: 15      # 下单后多少分钟没付款就自动关闭（演示时可传参覆盖）
+    sweep-interval-ms: 60000     # 定时任务多久扫一次（现在是兜底，主力是 MQ 延迟消息）
+    sweep-batch: 50              # 一次最多处理多少笔
+    mq-delay-level: 14           # 第一段延迟档位：14 = 10 分钟（4.x 没有 15 分钟这档，剩下 5 分钟由消费者补发）
+
+# ============ RocketMQ ============
+rocketmq:
+  name-server: 127.0.0.1:9876   # NameServer 地址；Broker 也要起来，否则消息发不出去
+
+# ============ Seata：订单服务是发起方（TM），也是参与者（RM） ============
+seata:
+  # 四个服务必须用同一个分组名，TC 才知道它们是"一笔事务里的"
+  tx-service-group: gym_tx_group
+  application-id: ${spring.application.name}
+  data-source-proxy-mode: AT
+  registry:
+    type: nacos
+    nacos:
+      application: seata-server
+      server-addr: 127.0.0.1:8848
+      group: DEFAULT_GROUP
+      namespace: ""
+      username: nacos
+      password: nacos
+  service:
+    vgroup-mapping:
+      gym_tx_group: DEFAULT
+  security:
+    secret-key: SeataSecretKey0c382ef121d778043159209298fd40bf3850a017

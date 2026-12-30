@@ -1,0 +1,30 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: gym-ai
+  ai:
+    openai:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com}
+      api-key: ${DEEPSEEK_API_KEY:}
+      chat:
+        options:
+          model: deepseek-chat
+      # DeepSeek 只负责对话生成；向量化用本地 ONNX BGE 模型
+      embedding:
+        enabled: false
+
+# 工具统一走网关 7000：鉴权、角色隔离、限流和业务规则全部复用现有链路
+gym:
+  ai:
+    gateway-url: ${GYM_GATEWAY_URL:http://localhost:7000}
+    embedding:
+      # 本地 BGE 中文小模型（int8 ONNX，约 24MB），随 jar 打包
+      model-uri: classpath:/onnx/model.onnx
+      tokenizer-uri: classpath:/onnx/tokenizer.json
+
+logging:
+  level:
+    org.springframework.ai: info
+    com.apesource.ai: info

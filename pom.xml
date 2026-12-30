@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- ================= 父工程：只聚合、只锁版本，不写业务代码 ================= -->
+    <packaging>pom</packaging>
+
+    <!--
+      IDEA 新建工程默认给的是 Spring Boot 4.2.0，但课程要求的 Spring Cloud 2023 / SCA 2023
+      只支持 Boot 3.2.x，版本对不上工程根本起不来。所以这里固定成 3.2.12（你在 demo_01 用的同一套）。
+    -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.2.12</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>com.apesource</groupId>
+    <artifactId>gym_project</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <name>gym_project</name>
+    <description>健身房线上门店：私教约课 + 健身餐下单（微服务版）</description>
+
+    <!--
+      子模块登记处：每建一个模块，就在这儿加一行 <module>。
+      现在先空着，加一个能编一个，避免一次性建完再排查一堆错。
+    -->
+    <modules>
+        <module>gym-common</module>
+        <module>gym-member</module>
+        <module>gym-course</module>
+        <module>gym-shop</module>
+        <module>gym-order</module>
+        <module>gym-training</module>
+        <module>gym-ai</module>
+        <module>gym-gateway</module>
+    </modules>
+
+    <properties>
+        <java.version>17</java.version>
+        <mybatis-plus.version>3.5.9</mybatis-plus.version>
+        <mysql.version>8.3.0</mysql.version>
+        <!-- 三兄弟必须配对：Boot 3.2.x → Cloud 2023.0.x → SCA 2023.0.3.x -->
+        <spring-cloud.version>2023.0.3</spring-cloud.version>
+        <spring-cloud-alibaba.version>2023.0.3.2</spring-cloud-alibaba.version>
+        <!--
+          RocketMQ 客户端版本。服务端是 4.4.0，这里特意用 4.9.7：
+          4.4.0 的客户端在 JDK17 上编译/反射有问题，4.9.7 才稳。
+          客户端和服务端版本不必一致，协议是兼容的。
+        -->
+        <rocketmq.version>4.9.7</rocketmq.version>
+    </properties>
+
+    <!--
+      dependencyManagement 只是"锁版本"，子模块不写 <dependency> 是不会生效的。
+      顺序有讲究：Alibaba 的 BOM 必须放在 Spring Cloud 后面，否则版本被覆盖。
+    -->
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>${spring-cloud.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.alibaba.cloud</groupId>
+                <artifactId>spring-cloud-alibaba-dependencies</artifactId>
+                <version>${spring-cloud-alibaba.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-spring-boot3-starter</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <!--
+              MP 3.5.9 起把 jsqlparser 拆了出去，分页插件 PaginationInnerInterceptor 在这个包里。
+              不引它，写分页代码会报"找不到符号 PaginationInnerInterceptor"。
+            -->
+            <dependency>
+                <groupId>com.baomidou</groupId>
+                <artifactId>mybatis-plus-jsqlparser</artifactId>
+                <version>${mybatis-plus.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.mysql</groupId>
+                <artifactId>mysql-connector-j</artifactId>
+                <version>${mysql.version}</version>
+            </dependency>
+            <!-- RocketMQ 原生客户端：只锁版本，用不用由子模块决定 -->
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-client</artifactId>
+                <version>${rocketmq.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <!--
+          打成可执行 jar 的能力在这里统一声明，子模块 pom 里写一个 <plugin> 即可，不用写版本。
+          注意：每个可启动模块仍然必须自己声明一次，父工程声明不会"自动继承"到子模块的 build 里。
+        -->
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+    </build>
+
+</project>

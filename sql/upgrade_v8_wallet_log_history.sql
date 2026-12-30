@@ -1,0 +1,1 @@
+INSERT INTO wallet_log (member_id, biz_type, amount, balance_after, ref_id, remark, create_time) VALUES (2, 3, -49.90, 223.10, 18, '历史订单补记（改造前用卡余额支付，未写流水）', '2026-12-13 10:00:00');

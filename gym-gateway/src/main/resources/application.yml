@@ -1,0 +1,95 @@
+server:
+  port: 7000
+
+spring:
+  application:
+    name: gym-gateway
+  # Redis：只读 token 版本号（gym:member:token:ver:{id}），判断旧 token 是否已失效
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+      timeout: 800ms
+
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+    # Sentinel：客户端会主动连控制台（8080），控制台只管展示和改规则，挂了不影响限流
+    sentinel:
+      eager: true
+      transport:
+        dashboard: 127.0.0.1:8080
+        # 客户端自己的通信端口，多个服务同时跑时不能撞，网关固定 8719
+        port: 8719
+      # 网关场景要关掉 WebMVC 那套过滤器，否则会重复统计
+      filter:
+        enabled: false
+    gateway:
+      # 每条路由 = 一个 id + 转发到哪（uri）+ 什么情况下转（predicates）+ 转之前怎么改（filters）
+      # lb:// 表示"去 Nacos 找这个服务名，再负载均衡挑一台"，不写死 IP:端口
+      routes:
+        # 智能助手（Function Calling）：/api/ai/chat -> gym-ai /ai/chat
+        # gym-ai 是独立 Boot 3.4 + Spring AI 模块（端口 8084），不注册 Nacos，直接用本机地址转发
+        - id: gym-ai
+          uri: http://localhost:8084
+          predicates:
+            - Path=/api/ai/**
+          filters:
+            - StripPrefix=1
+
+        # 会员：/api/member/page -> 会员服务 /member/page
+        - id: gym-member
+          uri: lb://service-member
+          predicates:
+            - Path=/api/member/**
+          filters:
+            - StripPrefix=1
+
+        # 课程/教练/排课：/api/course/list -> 课程服务 /course/list
+        - id: gym-course
+          uri: lb://service-course
+          predicates:
+            - Path=/api/course/**
+          filters:
+            - StripPrefix=1
+
+        # 商品（健身餐）：/api/shop/product/list -> 商品服务 /product/list
+        # 注意这里剥两段：api 一段，shop 一段。因为商品服务的接口本来就叫 /product，
+        # 前面加 shop 只是为了让前端看出"这是商品服务"，转发时必须去掉。
+        - id: gym-shop
+          uri: lb://service-shop
+          predicates:
+            - Path=/api/shop/**
+          filters:
+            - StripPrefix=2
+
+        # 订单/预约：/api/order/booking -> 订单服务 /order/booking
+        - id: gym-order
+          uri: lb://service-order
+          predicates:
+            - Path=/api/order/**
+          filters:
+            - StripPrefix=1
+
+        # 训练：/api/training/plan/list -> 训练服务 /training/plan/list
+        - id: gym-training
+          uri: lb://service-training
+          predicates:
+            - Path=/api/training/**
+          filters:
+            - StripPrefix=1
+
+      # 跨域统一在网关解决，后面移动端 H5 直接调 7000 不会被浏览器拦
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods: "*"
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+logging:
+  level:
+    org.springframework.cloud.gateway: info

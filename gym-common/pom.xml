@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.apesource</groupId>
+        <artifactId>gym_project</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>gym-common</artifactId>
+    <name>gym-common</name>
+    <description>公共模块：统一返回结果、分页对象、业务异常、跨服务传输的 DTO</description>
+
+    <!--
+      这里刻意保持"轻"：不放 spring-boot-starter-web，也不放 MyBatis-Plus。
+      因为网关（WebFlux）也要依赖本模块，一旦引入 spring-boot-starter-web（Servlet 栈），
+      网关会和 WebFlux 打架，直接起不来。所以实体和 Mapper 都留在各自服务里。
+    -->
+    <dependencies>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          JWT 三件套：api 是编译期接口，impl 是运行期实现，jackson 负责把 claim 序列化成 JSON。
+          注意 impl / jackson 必须是 runtime：编译时只认 api，少引一个会在运行时报
+          "Unable to find an implementation for SignatureAlgorithm"。
+          用 0.11.5 而不是 0.12.x，是因为 0.12 改了签名 API（parserBuilder 变 parser），教程和报错都对不上。
+        -->
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-api</artifactId>
+            <version>0.11.5</version>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-impl</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.jsonwebtoken</groupId>
+            <artifactId>jjwt-jackson</artifactId>
+            <version>0.11.5</version>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+          只引 spring-security-crypto，不引 spring-boot-starter-security：
+          后者会自动接管所有接口（默认全拦、弹登录框），和网关鉴权的设计冲突。
+          这里只要 BCrypt 这个算法，一个独立小包就够了，也不带 Servlet 依赖，网关引了不会打架。
+        -->
+        <dependency>
+            <groupId>org.springframework.security</groupId>
+            <artifactId>spring-security-crypto</artifactId>
+        </dependency>
+    </dependencies>
+
+</project>

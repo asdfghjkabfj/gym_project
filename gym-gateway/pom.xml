@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.apesource</groupId>
+        <artifactId>gym_project</artifactId>
+        <version>1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>gym-gateway</artifactId>
+    <name>gym-gateway</name>
+    <description>网关，端口 7000：唯一入口，按路径把请求转发到各服务</description>
+
+    <dependencies>
+        <!--
+          网关必须是 WebFlux 的 spring-cloud-starter-gateway，
+          千万别引 spring-boot-starter-web：两个 Web 容器会打架，启动直接报错。
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-gateway</artifactId>
+        </dependency>
+
+        <!-- 从 Nacos 拿服务列表，才能用 lb://service-member 这种写法 -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-nacos-discovery</artifactId>
+        </dependency>
+
+        <!-- 转发的负载均衡器，不引会报 Unable to find instance for xxx -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!--
+          Sentinel 两件套：
+          1) starter 是客户端核心（埋点、规则、和控制台通信）
+          2) gateway 适配包负责"在网关这一层"拦请求，普通 starter 只认 WebMVC
+        -->
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-starter-alibaba-sentinel</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.alibaba.cloud</groupId>
+            <artifactId>spring-cloud-alibaba-sentinel-gateway</artifactId>
+        </dependency>
+
+        <!--
+          Redis：只读 token 版本号，用来让被禁用/改过密码的旧 token 立刻失效。
+          网关是 WebFlux，这个 starter 本身不引 Web 容器，不会和 gateway 打架；
+          阻塞调用放在 boundedElastic 线程上跑，不占 Netty 的事件循环线程。
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+          引公共模块只为了用 JwtUtil（验签）和 AuthConst（头名常量）。
+          gym-common 刻意不含 spring-boot-starter-web，所以不会把 Servlet 栈带进网关。
+        -->
+        <dependency>
+            <groupId>com.apesource</groupId>
+            <artifactId>gym-common</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

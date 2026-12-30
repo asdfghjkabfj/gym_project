@@ -1,0 +1,4495 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>炼域 · 私教约课与健身商城</title>
+<style>
+/* =========================================================================
+   炼域 移动端 · 视觉系统 v6「暗夜 · 奶白蓝」
+   暗底打底不变，把橙色换掉：主色改成雾感蓝，文字全部用奶白（比纯白柔，
+   在暗底上不刺眼）。冷蓝 + 暖白这组对比是这类界面里最耐看的组合。
+   亮度层次：bg 0E1014 → 卡片 171A20 → 内层 1F232B。
+   ========================================================================= */
+
+:root {
+  --bg:        #0E1014;
+  --card:      #171A20;
+  --card-2:    #1F232B;
+  --ink:       #F7F2E8;   /* 奶白：主文字 */
+  --ink-2:     #DCD6CB;
+  --sub:       #8E96A3;
+  --faint:     #676E7A;
+  --line:      rgba(255, 255, 255, .075);
+  --line-2:    rgba(255, 255, 255, .14);
+  --accent:    #7FB6F5;   /* 雾蓝 */
+  --accent-2:  #A6CDFF;   /* 浅蓝：选中态、发光 */
+  --accent-3:  #4A86E8;   /* 深蓝：按钮底，白字够对比 */
+  --accent-bg: rgba(127, 182, 245, .16);
+  --green:     #7FD3A0;
+  --red:       #F08074;
+  --r-xl:      26px;
+  --r-lg:      20px;
+  --r:         16px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+body {
+  font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 15px;
+  -webkit-font-smoothing: antialiased;
+  background-image: radial-gradient(720px 420px at 88% -8%, rgba(127, 182, 245, .13) 0%, rgba(127, 182, 245, 0) 70%);
+  background-attachment: fixed;
+}
+
+.money, .price, #homeBalance, #mineBalance { font-variant-numeric: tabular-nums; }
+
+#app { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom: 100px; position: relative; }
+
+/* ---------------- 顶部 ---------------- */
+.topbar {
+  padding: 22px 18px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.topbar .shop {
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -.3px;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.topbar .brand-line {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-top: 9px;
+}
+.topbar .sub {
+  font-size: 12.5px;
+  color: var(--faint);
+  letter-spacing: .2px;
+  margin-top: 8px;
+}
+.topbar .user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-2);
+  font-weight: 600;
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  max-width: 45%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* 头像是奶白到蓝的渐变，和主色呼应 */
+.topbar .user::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #F7F2E8, #7FB6F5);
+}
+
+.page { padding: 10px 16px 8px; }
+.hidden { display: none !important; }
+
+/* ---------------- 卡片 ---------------- */
+.card {
+  background: linear-gradient(180deg, #1A1F27 0%, #15181F 100%);
+  border-radius: var(--r-lg);
+  padding: 18px 16px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--line);
+}
+.card-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -.2px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.card-title::before {
+  content: '';
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px rgba(127, 182, 245, .9);
+}
+.card-title small {
+  color: var(--faint);
+  font-weight: 400;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  max-width: 58%;
+  margin-left: auto;
+  text-align: right;
+  line-height: 1.45;
+}
+
+/* ---------------- 首页主视觉：深色卡 + 蓝色光晕 ---------------- */
+.banner {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  padding: 22px 20px 22px;
+  min-height: 196px;
+  background:
+    linear-gradient(100deg, rgba(9, 11, 15, .95) 0%, rgba(9, 11, 15, .88) 40%, rgba(9, 11, 15, .58) 100%),
+    url('img/banner.jpg') center 62% / cover no-repeat;
+  border: 1px solid rgba(255, 255, 255, .08);
+  margin-bottom: 12px;
+  box-shadow: 0 18px 40px -24px rgba(0, 0, 0, .95);
+}
+.banner::before {
+  content: '';
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  right: -92px;
+  top: -112px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(127, 182, 245, .40) 0%, rgba(127, 182, 245, 0) 66%);
+}
+.banner::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 62%;
+  height: 2px;
+  background: linear-gradient(90deg, #7FB6F5 0%, rgba(127, 182, 245, 0) 100%);
+}
+.banner .eyebrow {
+  position: relative;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .7);
+  font-size: 12.5px;
+  letter-spacing: .5px;
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.banner h3 {
+  position: relative;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .6);
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: .2px;
+  margin-top: 14px;
+  color: var(--ink-2);
+}
+.banner .divider {
+  position: relative;
+  height: 1px;
+  background: rgba(255, 255, 255, .07);
+  margin: 13px 0 12px;
+}
+.banner .lab {
+  position: relative;
+  font-size: 12.5px;
+  letter-spacing: .3px;
+  color: var(--sub);
+}
+.banner .money {
+  position: relative;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, .55);
+  font-size: 42px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -.8px;
+  color: var(--ink);
+  margin-top: 2px;
+}
+
+/* ---------------- 两个快捷入口 ---------------- */
+.quick { display: flex; gap: 12px; margin-bottom: 12px; }
+.quick div {
+  flex: 1;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 16px 15px;
+  cursor: pointer;
+}
+.quick div .ico {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  margin-bottom: 14px;
+  background: var(--accent-bg);
+  color: var(--accent-2);
+}
+.quick div:last-child .ico {
+  background: rgba(247, 242, 232, .1);
+  color: #E9E3D6;
+}
+.quick div .ico svg { width: 24px; height: 24px; }
+.quick div b { display: block; font-size: 15.5px; font-weight: 700; letter-spacing: -.1px; color: var(--ink); }
+.quick div em {
+  display: block;
+  font-style: normal;
+  font-size: 12.5px;
+  letter-spacing: 0;
+  color: var(--sub);
+  margin-top: 5px;
+}
+
+/* ---------------- 列表行 ---------------- */
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.row:last-child { border-bottom: none; padding-bottom: 2px; }
+.row:first-child { padding-top: 4px; }
+.row .info { flex: 1; min-width: 0; }
+.row .name {
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -.1px;
+  color: var(--ink);
+  margin-bottom: 7px;
+  line-height: 1.4;
+}
+.row .name.order-no {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: .3px;
+  color: var(--sub);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 7px;
+}
+.row .meta {
+  font-size: 13px;
+  color: var(--sub);
+  line-height: 1.65;
+  letter-spacing: 0;
+}
+.row .price {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  letter-spacing: -.4px;
+}
+.row .right { text-align: right; flex-shrink: 0; }
+.row .right .ops { display: flex; flex-direction: column; gap: 8px; margin-top: 9px; }
+.row.clickable { cursor: pointer; }
+.row-actions { display: flex; gap: 10px; margin-top: 16px; }
+.row-actions .btn { flex: 1; }
+
+.note {
+  font-size: 12px;
+  color: var(--faint);
+  letter-spacing: 0;
+  text-align: right;
+  margin-top: 3px;
+}
+
+/* 课程封面缩略图（真实图片，方形圆角，压一档饱和度和亮度好融进暗色） */
+.row .cover {
+  flex: 0 0 auto;
+  width: 66px;
+  height: 66px;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--card-2);
+  border: 1px solid rgba(255, 255, 255, .09);
+  filter: saturate(.72) brightness(.86);
+}
+
+/* 商品缩略：有图用实拍图，没图退回暗底色块 + 奶白首字 */
+.row .thumb {
+  flex: 0 0 auto;
+  width: 58px;
+  height: 58px;
+  border-radius: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, .07);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  filter: saturate(.78) brightness(.9);
+}
+
+/* ---------------- 按钮 ---------------- */
+button { font-family: inherit; }
+.btn {
+  height: 40px;
+  padding: 0 19px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  transition: background .16s, border-color .16s, color .16s;
+  cursor: pointer;
+}
+.btn:active { background: rgba(255, 255, 255, .06); }
+.btn.primary {
+  background: var(--accent-3);
+  color: #FFFFFF;
+  border-color: var(--accent-3);
+  font-weight: 700;
+  box-shadow: 0 10px 22px -14px rgba(74, 134, 232, .95);
+}
+.btn.primary:active { background: #5D95F0; }
+.btn.ghost { border-color: var(--line-2); color: var(--ink-2); background: transparent; }
+.btn:disabled { opacity: .32; box-shadow: none; }
+.btn.big {
+  width: 100%;
+  height: 52px;
+  border-radius: 999px;
+  font-size: 16.5px;
+  font-weight: 700;
+  letter-spacing: .5px;
+}
+
+/* ---------------- 标签 ---------------- */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 17px;
+  letter-spacing: 0;
+  vertical-align: 2px;
+}
+.tag.green  { color: var(--green); border-color: rgba(127, 211, 160, .3); background: rgba(127, 211, 160, .12); }
+.tag.gray   { color: var(--sub); border-color: var(--line-2); background: rgba(255, 255, 255, .05); }
+.tag.red    { color: var(--red); border-color: rgba(240, 128, 116, .3); background: rgba(240, 128, 116, .12); }
+.tag.orange { color: var(--accent-2); border-color: rgba(166, 205, 255, .34); background: var(--accent-bg); }
+.tag.blue   { color: #A6CDFF; border-color: rgba(166, 205, 255, .32); background: rgba(166, 205, 255, .13); }
+
+/* ---------------- 筛选条 / 日期条 ---------------- */
+.tabs {
+  display: flex;
+  gap: 9px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding: 2px 0;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tabs div {
+  flex: 0 0 auto;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sub);
+  letter-spacing: 0;
+}
+.tabs div.on {
+  background: var(--accent-3);
+  color: #FFFFFF;
+  border-color: var(--accent-3);
+  font-weight: 700;
+}
+
+.cal {
+  display: flex;
+  gap: 9px;
+  overflow-x: auto;
+  padding: 12px 0 14px;
+  margin-bottom: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.cal::-webkit-scrollbar { display: none; }
+.cal div {
+  flex: 0 0 auto;
+  min-width: 64px;
+  text-align: center;
+  padding: 11px 8px;
+  border-radius: 15px;
+  background: var(--card-2);
+  border: 1px solid transparent;
+  font-size: 11.5px;
+  color: var(--sub);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+.cal div b {
+  display: block;
+  font-size: 14px;
+  color: var(--ink);
+  font-weight: 700;
+  margin-bottom: 2px;
+  letter-spacing: 0;
+}
+.cal div.on {
+  background: var(--accent-3);
+  color: rgba(255, 255, 255, .82);
+  border-color: var(--accent-3);
+  box-shadow: 0 10px 22px -14px rgba(74, 134, 232, .95);
+}
+.cal div.on b { color: #FFFFFF; }
+
+/* ---------------- 底部导航 ---------------- */
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  background: rgba(14, 16, 20, .96);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid var(--line);
+  display: flex;
+  padding: 8px 2px calc(8px + env(safe-area-inset-bottom));
+}
+.nav div {
+  flex: 1;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #7E8794;
+  letter-spacing: 0;
+  padding: 3px 0 2px;
+  transition: color .15s;
+}
+.nav div span.ico { display: block; line-height: 0; margin-bottom: 4px; color: #8A93A1; transition: color .15s; }
+.nav div span.ico svg { width: 22px; height: 22px; }
+.nav div.on { color: var(--accent-2); }
+.nav div.on span.ico { color: var(--accent-2); filter: drop-shadow(0 0 8px rgba(127, 182, 245, .6)); }
+
+/* ---------------- 登录页 ---------------- */
+.login {
+  padding: 70px 24px 40px;
+  min-height: 100vh;
+}
+.login .mark {
+  font-size: 12.5px;
+  letter-spacing: .3px;
+  color: var(--accent-2);
+  font-weight: 700;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.login .mark::before {
+  content: '';
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+.login h2 {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+  line-height: 1.1;
+  margin-bottom: 10px;
+  color: var(--ink);
+}
+.login p {
+  color: var(--sub);
+  font-size: 13.5px;
+  letter-spacing: 0;
+  margin-bottom: 32px;
+}
+.login .field { margin-bottom: 14px; }
+.login .field label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-2);
+  margin-bottom: 8px;
+}
+.login input {
+  width: 100%;
+  height: 54px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--card);
+  padding: 0 18px;
+  font-size: 16px;
+  letter-spacing: 0;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .16s;
+}
+.login input:focus { border-color: rgba(127, 182, 245, .72); }
+.login input::placeholder { color: #5A6170; font-size: 14.5px; }
+.login .btn.big { margin-top: 24px; }
+.login .hint {
+  font-size: 12.5px;
+  color: var(--faint);
+  margin-top: 22px;
+  line-height: 1.8;
+  letter-spacing: 0;
+}
+.login .foot {
+  font-size: 13px;
+  color: var(--sub);
+  margin-top: 30px;
+  letter-spacing: 0;
+}
+.login .foot a {
+  color: var(--accent-2);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* ---------------- 提示 ---------------- */
+#toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 99;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+.toast-item {
+  background: rgba(247, 242, 232, .97);
+  color: #14171C;
+  padding: 11px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  max-width: 82vw;
+  letter-spacing: 0;
+  box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .85);
+}
+.empty {
+  text-align: center;
+  color: var(--faint);
+  padding: 28px 0;
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+/* ---------------- 底部弹层 ---------------- */
+.sheet-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, .62);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 80;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+.sheet-mask.show { display: flex; }
+.sheet {
+  position: relative;
+  background: #14171C;
+  width: 100%;
+  max-width: 480px;
+  border-radius: 28px 28px 0 0;
+  border-top: 1px solid var(--line);
+  padding: 26px 20px calc(26px + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 40px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .16);
+}
+/* 商品详情顶部大图 */
+.sheet-photo {
+  height: 156px;
+  border-radius: 18px;
+  background-size: cover;
+  background-position: center;
+  background-color: var(--card-2);
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 255, 255, .08);
+  filter: saturate(.82) brightness(.92);
+}
+
+.sheet h3 {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+  letter-spacing: -.2px;
+}
+.sheet .desc {
+  font-size: 14px;
+  color: var(--ink-2);
+  line-height: 1.8;
+  margin-bottom: 18px;
+  letter-spacing: 0;
+}
+.sheet .desc b { color: var(--ink); font-weight: 700; }
+.sheet .price { color: var(--ink); font-size: 27px; font-weight: 800; letter-spacing: -.6px; }
+.sheet .actions { display: flex; gap: 10px; margin-top: 8px; }
+.sheet .actions button { flex: 1; height: 50px; border-radius: 999px; font-size: 15px; }
+.sheet input {
+  width: 100%;
+  height: 50px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 16px;
+  font-size: 15.5px;
+  color: var(--ink);
+  margin-bottom: 12px;
+  background: var(--card-2);
+  outline: none;
+}
+.sheet input:focus { border-color: rgba(127, 182, 245, .72); }
+
+/* 数量增减按钮 */
+.sheet button[style*="border-radius:50%"] { border-radius: 14px !important; }
+
+/* ---------------- 训练模块 ---------------- */
+.tr-head { display: flex; justify-content: space-between; align-items: flex-start; margin: 6px 2px 12px; }
+.tr-head .t { font-size: 26px; font-weight: 800; letter-spacing: -.4px; color: var(--ink); line-height: 1.15; }
+.tr-head .s { font-size: 12.5px; color: var(--sub); margin-top: 6px; }
+.tr-cal { height: 36px; padding: 0 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--ink-2); font-size: 12.5px; font-weight: 600; cursor: pointer; }
+.tr-status { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--sub); margin: 0 2px 10px; }
+.tr-status i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.tr-status.on { color: var(--accent-2); }
+.tr-status.on i { background: var(--accent); box-shadow: 0 0 8px rgba(127, 182, 245, .9); }
+.tr-hero { position: relative; overflow: hidden; border-radius: var(--r-xl); padding: 20px 18px 18px; background: linear-gradient(160deg, #232B38 0%, #171C25 100%); border: 1px solid rgba(255, 255, 255, .08); margin-bottom: 12px; }
+.tr-hero::after { content: ''; position: absolute; right: -60px; top: -70px; width: 190px; height: 190px; border-radius: 50%; background: radial-gradient(circle, rgba(127, 182, 245, .28) 0%, rgba(127, 182, 245, 0) 70%); }
+.tr-hero .eyebrow { position: relative; font-size: 12px; color: var(--accent-2); letter-spacing: .3px; font-weight: 600; }
+.tr-hero h3 { position: relative; font-size: 22px; font-weight: 800; color: var(--ink); margin-top: 8px; letter-spacing: -.3px; line-height: 1.3; }
+.tr-hero p { position: relative; font-size: 12.5px; color: var(--sub); margin-top: 8px; line-height: 1.6; }
+.tr-hero .btn { position: relative; margin-top: 16px; width: 100%; height: 46px; border-radius: 16px; background: #E9EFF7; color: #17202C; font-weight: 800; font-size: 15px; border: none; cursor: pointer; }
+.tr-hero .btn.ghost-dark { margin-top: 8px; background: transparent; color: var(--ink-2); border: 1px solid var(--line-2); font-weight: 600; font-size: 13.5px; height: 40px; }
+.tr-free { display: flex; align-items: center; gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin-bottom: 12px; cursor: pointer; }
+.tr-free .plus { width: 42px; height: 42px; border-radius: 14px; background: rgba(127, 211, 160, .14); color: var(--green); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 500; }
+.tr-free b { font-size: 15px; color: var(--ink); display: block; }
+.tr-free em { font-style: normal; font-size: 12px; color: var(--sub); display: block; margin-top: 3px; }
+.tr-free .arrow { margin-left: auto; color: var(--faint); font-size: 18px; }
+.tr-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.tr-tabs div { flex: 1; text-align: center; padding: 11px 0; font-size: 14px; font-weight: 600; color: var(--sub); border-bottom: 2px solid transparent; margin-bottom: -1px; cursor: pointer; }
+.tr-tabs div.on { color: var(--accent-2); border-bottom-color: var(--accent); font-weight: 800; }
+.tr-plan-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 10px; cursor: pointer; }
+.tr-plan-item b { font-size: 15px; color: var(--ink); display: block; line-height: 1.4; }
+.tr-plan-item em { font-style: normal; font-size: 12px; color: var(--sub); display: block; margin-top: 5px; }
+.tr-plan-item .go { color: var(--faint); }
+/* 计划详情（全屏覆盖层） */
+.tr-detail { position: fixed; inset: 0; z-index: 70; background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+.tr-detail-inner { max-width: 480px; margin: 0 auto; padding-bottom: 110px; }
+.tr-detail-bar { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; height: 52px; padding: 0 12px; background: rgba(14, 16, 20, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-bottom: 1px solid var(--line); }
+.tr-detail-bar .back { width: 38px; height: 38px; border-radius: 50%; background: var(--card); border: 1px solid var(--line); color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer; }
+.tr-detail-bar .tt { flex: 1; text-align: center; font-size: 15px; font-weight: 700; color: var(--ink); margin-right: 38px; }
+.tr-card { background: linear-gradient(180deg, #1A1F27 0%, #15181F 100%); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; margin: 12px 12px 0; }
+.tr-card h2 { font-size: 21px; font-weight: 800; color: var(--ink); letter-spacing: -.3px; line-height: 1.35; }
+.tr-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.tr-chip { padding: 4px 10px; border-radius: 8px; background: rgba(127, 182, 245, .12); border: 1px solid rgba(127, 182, 245, .22); color: var(--accent-2); font-size: 11.5px; font-weight: 600; }
+.tr-rhythm { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--sub); }
+.tr-rhythm b { color: var(--ink); font-size: 14px; margin-left: 6px; }
+.tr-dots { display: flex; gap: 5px; }
+.tr-dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); display: inline-block; }
+.tr-dots i.rest { background: rgba(255, 255, 255, .14); }
+.tr-help { display: flex; gap: 8px; margin-top: 12px; }
+.tr-help span { padding: 5px 10px; border-radius: 999px; background: var(--card-2); border: 1px solid var(--line); font-size: 11.5px; color: var(--sub); }
+.tr-sub { display: flex; justify-content: space-between; align-items: baseline; margin: 18px 14px 8px; }
+.tr-sub b { font-size: 16px; font-weight: 800; color: var(--ink); }
+.tr-sub em { font-style: normal; font-size: 12px; color: var(--sub); }
+.tr-day { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px; margin: 0 12px 12px; }
+.tr-day-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tr-day-head b { font-size: 16px; font-weight: 800; color: var(--ink); }
+.tr-day-head .pill { padding: 3px 9px; border-radius: 8px; background: rgba(127, 182, 245, .12); color: var(--accent-2); font-size: 12px; font-weight: 600; }
+.tr-day-head em { font-style: normal; font-size: 12px; color: var(--sub); margin-left: auto; }
+.tr-warm { background: var(--card-2); border-radius: 14px; padding: 11px 12px; margin-bottom: 10px; }
+.tr-warm h4 { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; display: flex; justify-content: space-between; }
+.tr-warm h4 span { color: var(--faint); font-weight: 400; font-size: 12px; }
+.tr-warm p { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--ink-2); line-height: 1.9; }
+.tr-warm p span { color: var(--sub); flex-shrink: 0; margin-left: 8px; }
+.tr-item { display: flex; gap: 10px; align-items: flex-start; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.tr-item:last-child { border-bottom: none; padding-bottom: 2px; }
+.tr-item .no { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 9px; background: var(--card-2); color: var(--sub); font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+.tr-item .body { flex: 1; min-width: 0; }
+.tr-item .top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.tr-item .nm { font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.4; }
+.tr-item .rt { text-align: right; flex-shrink: 0; font-size: 12.5px; color: var(--ink-2); font-weight: 700; line-height: 1.45; }
+.tr-item .rt small { display: block; font-weight: 400; color: var(--faint); font-size: 11.5px; margin-top: 2px; }
+.tr-item .sets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.tr-item .sets span { padding: 4px 9px; border-radius: 8px; background: var(--card-2); border: 1px solid var(--line); font-size: 11.5px; color: var(--ink-2); }
+.tr-item .sets span b { color: var(--accent-2); font-weight: 700; margin-right: 3px; }
+.tr-item .rm { margin-top: 7px; font-size: 12.5px; color: var(--ink-2); letter-spacing: .2px; }
+.tr-item .tip { margin-top: 6px; font-size: 11.5px; color: var(--green); }
+.tr-rest { display: flex; align-items: center; gap: 8px; margin: 0 12px 12px; padding: 13px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); font-size: 13px; color: var(--sub); }
+.tr-rest i { width: 7px; height: 7px; border-radius: 50%; background: var(--faint); display: inline-block; }
+.tr-rest b { color: var(--ink); font-weight: 700; }
+.tr-giant { margin-top: 8px; border: 1px dashed rgba(127, 182, 245, .35); border-radius: 14px; padding: 4px 10px; }
+.tr-giant .gt { display: flex; align-items: center; gap: 8px; padding: 8px 0 2px; font-size: 12px; color: var(--sub); }
+.tr-giant .gt b { font-size: 12.5px; color: var(--accent-2); padding: 2px 7px; border-radius: 6px; background: var(--accent-bg); }
+.tr-foot { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: 480px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(14, 16, 20, 0) 0%, rgba(14, 16, 20, .95) 30%); }
+.tr-foot .btn { width: 100%; height: 48px; border-radius: 16px; font-size: 15px; }
+.tr-pane-empty { text-align: center; color: var(--faint); padding: 34px 12px; font-size: 13px; line-height: 1.9; }
+.tr-act { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); gap: 10px; }
+.tr-act:last-child { border-bottom: none; }
+.tr-act b { font-size: 14.5px; color: var(--ink); }
+.tr-act em { font-style: normal; font-size: 12px; color: var(--sub); display: block; margin-top: 3px; line-height: 1.5; }
+.tr-act .tag { flex-shrink: 0; }
+#trPane-action .tabs div { cursor: pointer; }
+
+/* ---- 训练进行中 / 随心练 ---- */
+.tr-wk-side .eyebrow { font-size: 12px; color: var(--accent-2); font-weight: 600; letter-spacing: .3px; }
+.tr-wk-side h2 { margin-top: 6px; }
+.tr-wk-meta { display: flex; gap: 14px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 12px; color: var(--sub); flex-wrap: wrap; }
+.tr-wk-meta b { color: var(--ink); font-size: 14px; margin-left: 3px; font-variant-numeric: tabular-nums; }
+.tr-wk-act { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 13px 14px 12px; margin: 10px 12px 0; }
+.tr-wk-act-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tr-wk-act-head b { font-size: 15.5px; color: var(--ink); font-weight: 800; }
+.tr-wk-del { background: transparent; border: none; color: var(--faint); font-size: 12px; cursor: pointer; padding: 4px 2px; }
+.tr-wk-set { display: grid; grid-template-columns: 34px 1fr 1fr 30px; gap: 8px; align-items: center; margin-top: 7px; }
+.tr-wk-set i { font-style: normal; font-size: 12px; color: var(--sub); font-weight: 700; text-align: center; }
+.tr-wk-set input { width: 100%; height: 38px; border-radius: 11px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 14.5px; font-weight: 700; text-align: center; outline: none; font-variant-numeric: tabular-nums; padding: 0 4px; -moz-appearance: textfield; }
+.tr-wk-set input::-webkit-outer-spin-button, .tr-wk-set input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.tr-wk-set input:focus { border-color: rgba(127, 182, 245, .72); }
+.tr-wk-set input::placeholder { color: var(--faint); font-weight: 400; font-size: 12px; }
+.tr-wk-set-head { margin-top: 0; }
+.tr-wk-set-head span { font-size: 11.5px; color: var(--faint); text-align: center; }
+.tr-wk-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--faint); font-size: 14px; line-height: 1; cursor: pointer; margin: 0 auto; }
+.tr-wk-addset { margin-top: 10px; width: 100%; height: 36px; border-radius: 11px; border: 1px dashed var(--line-2); background: transparent; color: var(--accent-2); font-size: 13px; font-weight: 600; cursor: pointer; }
+.tr-wk-addbtn { display: block; width: calc(100% - 24px); margin: 12px 12px 0; height: 42px; border-radius: 14px; }
+.tr-wk-cancel { border-color: rgba(240, 128, 116, .3) !important; color: var(--red) !important; background: #14171C !important; }
+.tr-foot .btn + .btn { margin-top: 8px; }
+.tr-detail-inner.no-foot { padding-bottom: 36px; }
+.tr-pick { display: flex; align-items: center; justify-content: space-between; padding: 12px 2px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.tr-pick:last-child { border-bottom: none; }
+.tr-pick b { font-size: 14.5px; color: var(--ink); }
+.tr-pick em { font-style: normal; font-size: 12px; color: var(--sub); display: block; margin-top: 3px; }
+.tr-pick .go { color: var(--accent-2); font-size: 18px; font-weight: 700; }
+/* 添加动作弹层：搜索框 + 部位 chip 行右侧渐隐提示可横向滑动 */
+.tr-pick-search { width: 100%; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 14px; padding: 0 12px; outline: none; margin: 12px 0 2px; box-sizing: border-box; }
+.tr-pick-search::placeholder { color: var(--faint); }
+.tr-pick-search:focus { border-color: rgba(127, 182, 245, .72); }
+.tr-pick-tabs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); }
+/* 训练中：0 组时完成按钮置灰 + 提示 */
+.tr-wk-tip { text-align: center; font-size: 12px; color: var(--faint); margin-bottom: 8px; }
+.btn:disabled, .btn.disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---- 计划详情里的「开始训练」按钮 ---- */
+.tr-day-start { display: block; width: 100%; height: 38px; margin-bottom: 10px; border-radius: 12px; border: 1px solid rgba(127, 182, 245, .32); background: var(--accent-bg); color: var(--accent-2); font-size: 13px; font-weight: 700; cursor: pointer; }
+.tr-pill-today { background: rgba(127, 211, 160, .14) !important; color: var(--green) !important; }
+
+/* ---- 训练日历 ---- */
+.tr-cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.tr-cal-head b { font-size: 17px; font-weight: 800; color: var(--ink); }
+.tr-cal-head button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 17px; line-height: 1; cursor: pointer; }
+.tr-cal-sum { font-size: 12.5px; color: var(--sub); margin-bottom: 12px; }
+.tr-cal-sum b { color: var(--accent-2); font-weight: 700; }
+.tr-cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11.5px; color: var(--faint); margin-bottom: 4px; }
+.tr-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.tr-cal-cell { height: 48px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 1px solid transparent; cursor: pointer; }
+.tr-cal-cell.empty { cursor: default; }
+.tr-cal-cell b { font-size: 13.5px; font-weight: 600; color: var(--ink-2); }
+.tr-cal-cell em { font-style: normal; font-size: 10px; color: var(--accent-2); height: 12px; line-height: 12px; }
+.tr-cal-cell.has { background: var(--accent-bg); }
+.tr-cal-cell.has b { color: var(--accent-2); font-weight: 800; }
+.tr-cal-cell.today { border-color: rgba(127, 182, 245, .5); }
+.tr-cal-cell.sel { background: var(--accent-3); }
+.tr-cal-cell.sel b, .tr-cal-cell.sel em { color: #FFFFFF; }
+.tr-cal-dayhead { display: flex; align-items: baseline; justify-content: space-between; margin: 16px 14px 8px; }
+.tr-cal-dayhead b { font-size: 15px; font-weight: 800; color: var(--ink); }
+.tr-cal-dayhead em { font-style: normal; font-size: 12px; color: var(--sub); }
+
+/* ---- 训练记录列表 / 详情 ---- */
+.tr-rec { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; margin-bottom: 10px; cursor: pointer; }
+#trDetailBody .tr-rec { margin-left: 12px; margin-right: 12px; }
+.tr-rec-date { flex: 0 0 62px; text-align: center; border-right: 1px solid var(--line); padding-right: 10px; }
+.tr-rec-date b { display: block; font-size: 14px; color: var(--ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.tr-rec-date em { display: block; font-style: normal; font-size: 10.5px; color: var(--faint); margin-top: 3px; }
+.tr-rec-main { flex: 1; min-width: 0; }
+.tr-rec-main b { display: block; font-size: 14.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-rec-main em { display: block; font-style: normal; font-size: 11.5px; color: var(--sub); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-rec-stat { text-align: right; flex-shrink: 0; }
+.tr-rec-stat b { display: block; font-size: 14px; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+.tr-rec-stat em { display: block; font-style: normal; font-size: 10.5px; color: var(--faint); margin-top: 3px; }
+.tr-stat4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); text-align: center; }
+.tr-stat4 > div b { font-size: 17px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tr-stat4 > div small { font-size: 10.5px; color: var(--sub); margin-left: 2px; }
+.tr-stat4 > div em { display: block; font-style: normal; font-size: 11px; color: var(--faint); margin-top: 3px; }
+
+/* ---- 复盘 ---- */
+.tr-stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+.tr-stat-grid > div { background: linear-gradient(180deg, #1A1F27 0%, #15181F 100%); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 14px 12px; }
+.tr-stat-grid em { display: block; font-style: normal; font-size: 12px; color: var(--sub); }
+.tr-stat-grid b { display: inline-block; font-size: 24px; font-weight: 800; color: var(--ink); margin-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+.tr-stat-grid small { font-size: 11.5px; color: var(--sub); margin-left: 4px; }
+.tr-month-line { background: var(--accent-bg); border: 1px solid rgba(127, 182, 245, .22); border-radius: 14px; padding: 10px 14px; font-size: 12.5px; color: var(--ink-2); margin-bottom: 12px; line-height: 1.6; }
+.tr-month-line b { color: var(--accent-2); font-weight: 700; }
+.tr-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; margin-top: 6px; }
+.tr-bar { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; }
+.tr-bar-v { font-size: 9.5px; color: var(--sub); height: 12px; line-height: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tr-bar-track { height: 84px; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.tr-bar-fill { width: 20px; border-radius: 8px 8px 4px 4px; background: rgba(255, 255, 255, .08); }
+.tr-bar.has .tr-bar-fill { background: linear-gradient(180deg, var(--accent-2) 0%, var(--accent-3) 100%); }
+.tr-bar em { font-style: normal; font-size: 10.5px; color: var(--faint); white-space: nowrap; }
+.tr-bar.has em { color: var(--ink-2); }
+.tr-rank { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.tr-rank:last-child { border-bottom: none; padding-bottom: 2px; }
+.tr-rank i { width: 24px; height: 24px; border-radius: 8px; background: var(--card-2); color: var(--accent-2); font-style: normal; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tr-rank-main { flex: 1; min-width: 0; }
+.tr-rank-main b { display: block; font-size: 14px; color: var(--ink); }
+.tr-rank-main em { display: block; font-style: normal; font-size: 11.5px; color: var(--sub); margin-top: 3px; }
+.tr-rank-stat { text-align: right; }
+.tr-rank-stat b { display: block; font-size: 13px; color: var(--ink-2); font-weight: 700; }
+.tr-rank-stat em { display: block; font-style: normal; font-size: 11px; color: var(--faint); margin-top: 3px; }
+
+/* =========================================================================
+   发布会式预览界面（首次进入先展示，结束后再进入操作界面）
+   配色沿用「暗夜 · 奶白蓝」，所有类名以 ig- 开头，避免影响主应用样式。
+   ========================================================================= */
+.banner-replay {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(9, 11, 15, .5);
+  color: rgba(247, 242, 232, .86);
+  font-size: 11px;
+  letter-spacing: .5px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+}
+.banner-replay .bp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 8px var(--accent);
+  animation: igPulseDot 1.6s ease-in-out infinite;
+}
+
+.ig-stage {
+  --ig-blue: #7FB6F5;
+  --ig-blue-2: #A6CDFF;
+  --ig-blue-3: #4A86E8;
+  --ig-cream: #F7F2E8;
+  --ig-cream-2: #DCD6CB;
+  --ig-sub: rgba(247, 242, 232, .56);
+  --ig-bg: #07090C;
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ig-bg);
+  color: var(--ig-cream);
+  font-family: -apple-system, "PingFang SC", "HarmonyOS Sans", "Microsoft YaHei", sans-serif;
+  isolation: isolate;
+  transition: opacity .62s ease, transform .62s cubic-bezier(.4, 0, .2, 1), filter .62s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ig-stage.hidden { display: none !important; }
+.ig-stage.is-leaving {
+  opacity: 0;
+  transform: scale(1.06);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+/* ---------- 背景氛围 ---------- */
+.ig-aurora { position: absolute; inset: 0; z-index: -4; overflow: hidden; pointer-events: none; }
+.ig-a {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(78px);
+  mix-blend-mode: screen;
+  will-change: transform;
+}
+.ig-a1 {
+  width: 520px; height: 520px; top: -230px; right: -170px;
+  background: radial-gradient(circle, rgba(127, 182, 245, .36) 0%, rgba(127, 182, 245, 0) 68%);
+  animation: igDriftA 13s ease-in-out infinite alternate;
+}
+.ig-a2 {
+  width: 480px; height: 480px; bottom: -240px; left: -190px;
+  background: radial-gradient(circle, rgba(247, 242, 232, .14) 0%, rgba(247, 242, 232, 0) 68%);
+  animation: igDriftB 16s ease-in-out infinite alternate;
+}
+.ig-a3 {
+  width: 420px; height: 420px; top: 32%; left: 42%;
+  background: radial-gradient(circle, rgba(74, 134, 232, .2) 0%, rgba(74, 134, 232, 0) 70%);
+  animation: igDriftC 19s ease-in-out infinite alternate;
+}
+@keyframes igDriftA {
+  from { transform: translate3d(0, 0, 0) scale(1); opacity: .85; }
+  to { transform: translate3d(-40px, 46px, 0) scale(1.14); opacity: 1; }
+}
+@keyframes igDriftB {
+  from { transform: translate3d(0, 0, 0) scale(1.05); opacity: .75; }
+  to { transform: translate3d(46px, -34px, 0) scale(.92); opacity: 1; }
+}
+@keyframes igDriftC {
+  from { transform: translate3d(-30px, 20px, 0) scale(.9); opacity: .55; }
+  to { transform: translate3d(34px, -24px, 0) scale(1.12); opacity: .9; }
+}
+
+.ig-grid {
+  position: absolute;
+  inset: -60px;
+  z-index: -3;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .032) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .032) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse 78% 68% at 50% 44%, #000 18%, transparent 78%);
+  mask-image: radial-gradient(ellipse 78% 68% at 50% 44%, #000 18%, transparent 78%);
+  animation: igGridPan 22s linear infinite;
+}
+@keyframes igGridPan {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(46px, 46px, 0); }
+}
+
+.ig-spot {
+  position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(ellipse 62% 38% at 50% -6%, rgba(255, 255, 255, .11), transparent 70%),
+    radial-gradient(ellipse 38% 34% at 50% 32%, rgba(127, 182, 245, .08), transparent 72%);
+}
+
+.ig-sweep {
+  position: absolute;
+  top: -40%; left: -45%;
+  width: 28%; height: 180%;
+  z-index: -2; pointer-events: none;
+  background: linear-gradient(90deg, transparent 0%, rgba(127, 182, 245, .06) 34%, rgba(220, 236, 255, .14) 50%, rgba(127, 182, 245, .06) 66%, transparent 100%);
+  filter: blur(14px);
+  mix-blend-mode: screen;
+  transform: rotate(18deg) translateX(-40vw);
+  animation: igLightSweep 7.5s cubic-bezier(.4, 0, .2, 1) infinite;
+}
+@keyframes igLightSweep {
+  0%, 12% { transform: rotate(18deg) translateX(-45vw); opacity: 0; }
+  24% { opacity: 1; }
+  68%, 100% { transform: rotate(18deg) translateX(175vw); opacity: 0; }
+}
+
+.ig-vignette {
+  position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 70% 46% at 50% 0%, rgba(255, 255, 255, .07), transparent 62%),
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 44%, rgba(0, 0, 0, .78) 100%);
+}
+
+.ig-grain {
+  position: absolute; inset: -40px; z-index: -1; pointer-events: none;
+  opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  animation: igGrainShift .9s steps(3) infinite;
+}
+@keyframes igGrainShift {
+  0% { transform: translate3d(0, 0, 0); }
+  33% { transform: translate3d(-8px, 6px, 0); }
+  66% { transform: translate3d(6px, -7px, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+/* ---------- 顶栏 ---------- */
+.ig-top {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: calc(16px + env(safe-area-inset-top)) 20px 8px;
+  flex-shrink: 0;
+}
+.ig-brand { display: flex; align-items: center; gap: 9px; }
+.ig-brand-mark {
+  width: 28px; height: 28px; border-radius: 9px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #F7F2E8, #7FB6F5);
+  color: #0A0D12; font-size: 12px; font-weight: 900; letter-spacing: 0;
+  box-shadow: 0 0 18px rgba(127, 182, 245, .38);
+  animation: igMarkGlow 3s ease-in-out infinite;
+}
+@keyframes igMarkGlow {
+  0%, 100% { box-shadow: 0 0 14px rgba(127, 182, 245, .28); }
+  50% { box-shadow: 0 0 26px rgba(127, 182, 245, .62); }
+}
+.ig-brand-name { font-size: 10px; font-weight: 700; letter-spacing: 3px; color: rgba(247, 242, 232, .78); }
+.ig-top-right { display: flex; align-items: center; gap: 8px; }
+.ig-keynote {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 8px; font-weight: 700; letter-spacing: 1.4px;
+  color: rgba(247, 242, 232, .42);
+}
+.ig-keynote i {
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--ig-blue-2);
+  animation: igPulseDot 1.5s ease-in-out infinite;
+}
+.ig-skip {
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .05);
+  color: rgba(247, 242, 232, .72);
+  font-size: 11px; letter-spacing: .6px;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  backdrop-filter: blur(8px);
+  transition: background .2s ease, border-color .2s ease;
+}
+.ig-skip:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .24); }
+
+/* ---------- 进度条 ---------- */
+.ig-progress {
+  position: relative; z-index: 5;
+  display: flex; gap: 6px;
+  padding: 6px 20px 0; flex-shrink: 0;
+}
+.ig-progress-seg {
+  flex: 1; height: 2px; border-radius: 2px;
+  background: rgba(255, 255, 255, .12);
+  overflow: hidden; position: relative;
+}
+.ig-progress-seg::after {
+  content: '';
+  position: absolute; inset: 0;
+  width: calc(var(--p, 0) * 1%);
+  background: linear-gradient(90deg, rgba(127, 182, 245, .65), var(--ig-blue-2));
+  border-radius: 2px;
+  box-shadow: 0 0 12px rgba(127, 182, 245, .7);
+}
+
+/* ---------- 舞台与场景切换 ---------- */
+.ig-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.ig-scene {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(100% - 44px);
+  max-width: 460px;
+  height: max-content;
+  max-height: 100%;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(20px) scale(.98);
+  transition: opacity .5s ease, transform .55s cubic-bezier(.16, .84, .24, 1), visibility .5s;
+}
+.ig-scene.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: none;
+}
+
+/* ---------- 通用文字与入场动画 ---------- */
+.ig-scene.is-active .ig-rise {
+  animation: igReveal .88s cubic-bezier(.16, .84, .24, 1) var(--d, 0s) backwards;
+}
+@keyframes igReveal {
+  from { opacity: 0; transform: translate3d(0, 26px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.ig-eyebrow {
+  display: flex; align-items: center; gap: 9px;
+  font-size: 10px; font-weight: 700; letter-spacing: 3px;
+  color: var(--ig-blue-2);
+  margin-bottom: 14px;
+}
+.ig-eyebrow-bar {
+  width: 18px; height: 1px; background: var(--ig-blue-2);
+  box-shadow: 0 0 8px rgba(127, 182, 245, .85);
+  animation: igBarStretch 2.4s ease-in-out infinite;
+}
+@keyframes igBarStretch {
+  0%, 100% { width: 14px; opacity: .7; }
+  50% { width: 28px; opacity: 1; }
+}
+.ig-title {
+  margin: 0;
+  font-size: clamp(34px, 9.6vw, 46px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+  color: var(--ig-cream);
+}
+.ig-title em {
+  font-style: normal;
+  background: linear-gradient(100deg, #FFFFFF 0%, #F7F2E8 34%, var(--ig-blue-2) 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: igTitleSheen 4.5s ease-in-out infinite;
+}
+@keyframes igTitleSheen {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.ig-sub {
+  margin: 14px 0 0;
+  font-size: 13px; line-height: 1.85;
+  color: var(--ig-sub);
+  letter-spacing: .2px;
+}
+
+/* ---------- 第一幕：炼域 主视觉 ---------- */
+.ig-scene--hero { position: absolute; }
+.ig-orbit {
+  position: absolute;
+  top: -72px; right: -210px;
+  width: 460px; height: 370px;
+  pointer-events: none; z-index: -1;
+  opacity: .9;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+}
+.ig-track-svg { width: 100%; height: 100%; overflow: visible; }
+.ig-hero-ring {
+  position: absolute; border-radius: 50%;
+  border: 1px solid rgba(127, 182, 245, .16);
+  pointer-events: none;
+}
+.ig-hr1 { width: 240px; height: 240px; top: 6px; right: 36px; animation: igRingBreathe 5.5s ease-in-out infinite; }
+.ig-hr2 { width: 330px; height: 330px; top: -38px; right: -10px; border-color: rgba(255, 255, 255, .07); animation: igRingBreathe 5.5s ease-in-out 1.2s infinite; }
+@keyframes igRingBreathe {
+  0%, 100% { transform: scale(.96); opacity: .5; }
+  50% { transform: scale(1.05); opacity: 1; }
+}
+.ig-mega-wrap { margin-bottom: 16px; position: relative; }
+.ig-mega {
+  position: relative;
+  display: flex; flex-direction: column;
+  width: max-content;
+  font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: clamp(92px, 28vw, 136px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 4px;
+  white-space: nowrap;
+  filter: drop-shadow(0 14px 34px rgba(0, 0, 0, .55));
+}
+.ig-mega-row { display: flex; align-items: flex-end; }
+.ig-d-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: .12em 0 .14em;
+  margin: -.12em 0 -.14em;
+}
+.ig-digit {
+  display: inline-block;
+  background-image:
+    linear-gradient(108deg, transparent 36%, rgba(255, 255, 255, .85) 49%, transparent 62%),
+    linear-gradient(180deg, #FFFFFF 6%, #F7F2E8 38%, #B8D7FA 90%);
+  background-size: 220% 100%, 100% 100%;
+  background-position: 170% 0, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ig-digit--accent {
+  background-image:
+    linear-gradient(108deg, transparent 36%, rgba(255, 255, 255, .9) 49%, transparent 62%),
+    linear-gradient(180deg, #EAF4FF 6%, #A6CDFF 42%, #4A86E8 96%);
+  background-size: 220% 100%, 100% 100%;
+  background-position: 170% 0, 0 0;
+}
+.ig-digit--stroke {
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 1.3px rgba(247, 242, 232, .46);
+}
+.ig-scene.is-active .ig-digit {
+  animation:
+    igDigitUp 1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) backwards,
+    igDigitSheen 4.8s cubic-bezier(.4, 0, .2, 1) var(--d, 0s) infinite;
+}
+.ig-scene.is-active .ig-digit--stroke {
+  animation: igDigitUp 1s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) backwards;
+}
+@keyframes igDigitUp {
+  from { transform: translateY(118%); }
+  to { transform: translateY(0); }
+}
+@keyframes igDigitSheen {
+  0% { background-position: 170% 0, 0 0; }
+  44%, 100% { background-position: -80% 0, 0 0; }
+}
+.ig-mega-dot {
+  display: inline-block;
+  width: .12em; height: .12em;
+  border-radius: 50%;
+  margin: 0 0 .07em .07em;
+  background: var(--ig-blue-2);
+  box-shadow: 0 0 20px rgba(127, 182, 245, .9);
+  transform: scale(0);
+}
+.ig-scene.is-active .ig-mega-dot {
+  animation: igDotPop .6s cubic-bezier(.34, 1.56, .64, 1) .72s forwards, igDotPulse 2.4s ease-in-out 1.35s infinite;
+}
+@keyframes igDotPop { to { transform: scale(1); } }
+@keyframes igDotPulse {
+  0%, 100% { box-shadow: 0 0 14px rgba(127, 182, 245, .55); transform: scale(1); }
+  50% { box-shadow: 0 0 30px rgba(127, 182, 245, .95); transform: scale(1.12); }
+}
+.ig-mega-unit {
+  display: flex; align-items: center; gap: 12px;
+  margin-top: 8px;
+  font-size: 8.5px; font-weight: 700; letter-spacing: 3.4px;
+  color: rgba(247, 242, 232, .42);
+}
+.ig-mega-rule {
+  height: 1px; width: 72px;
+  background: linear-gradient(90deg, var(--ig-blue-2), transparent);
+  transform-origin: left;
+  animation: igRuleGrow 1.2s cubic-bezier(.16, 1, .3, 1) .7s both;
+}
+@keyframes igRuleGrow {
+  from { transform: scaleX(0); opacity: 0; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+.ig-hero-meta {
+  margin-top: 20px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, .1);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.ig-meta-track {
+  display: flex; align-items: center; gap: 16px;
+  width: max-content;
+  font-size: 9px; font-weight: 600; letter-spacing: 1.6px;
+  color: rgba(247, 242, 232, .48);
+  animation: igMetaScroll 16s linear infinite;
+}
+.ig-meta-track i {
+  width: 3px; height: 3px; border-radius: 50%;
+  background: rgba(127, 182, 245, .8);
+  flex-shrink: 0;
+}
+@keyframes igMetaScroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.ig-hero-deco {
+  position: absolute; right: 18px; bottom: 78px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 5px;
+  font-size: 8px; letter-spacing: 2.4px;
+  color: rgba(247, 242, 232, .22);
+  pointer-events: none;
+}
+.ig-deco-cross { font-size: 11px; color: rgba(127, 182, 245, .55); animation: igSpin 12s linear infinite; }
+
+.ig-moving-dot { pointer-events: none; }
+
+/* ---------- 第二幕：功能 Bento ---------- */
+.ig-grid-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+}
+.ig-card {
+  position: relative;
+  border-radius: 20px;
+  padding: 14px;
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, .09), rgba(255, 255, 255, .025) 58%),
+    rgba(14, 17, 22, .74);
+  border: 1px solid rgba(255, 255, 255, .1);
+  box-shadow: 0 20px 40px -26px rgba(0, 0, 0, .95), inset 0 1px 0 rgba(255, 255, 255, .08);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+}
+.ig-scene.is-active .ig-card {
+  animation: igCardIn .92s cubic-bezier(.16, 1, .3, 1) var(--d, 0s) backwards;
+}
+@keyframes igCardIn {
+  from { opacity: 0; transform: translate3d(0, 24px, 0) scale(.96); }
+}
+.ig-card-shine {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .09) 48%, transparent 64%);
+  background-size: 240% 100%;
+  animation: igCardShine 6.4s ease-in-out infinite;
+}
+.ig-card:nth-child(2) .ig-card-shine { animation-delay: 1.2s; }
+.ig-card:nth-child(3) .ig-card-shine { animation-delay: 2.3s; }
+@keyframes igCardShine {
+  0%, 55% { background-position: 160% 0; }
+  100% { background-position: -90% 0; }
+}
+.ig-card--wide { grid-column: 1 / -1; min-height: 148px; }
+.ig-card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.ig-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.ig-kicker { font-size: 8px; font-weight: 700; letter-spacing: 1.6px; color: rgba(247, 242, 232, .42); }
+.ig-card-title { margin-top: 6px; font-size: 20px; font-weight: 800; letter-spacing: .5px; }
+.ig-card-desc { margin-top: 8px; font-size: 10.5px; line-height: 1.7; color: var(--ig-sub); }
+.ig-badge {
+  font-size: 7.5px; font-weight: 800; letter-spacing: 1px;
+  color: rgba(247, 242, 232, .55);
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 999px; padding: 2px 6px;
+}
+.ig-badge--blue {
+  color: var(--ig-blue-2);
+  border-color: rgba(127, 182, 245, .3);
+  background: rgba(127, 182, 245, .1);
+}
+.ig-live {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 8px; font-weight: 700; letter-spacing: 1.4px;
+  color: var(--ig-blue-2);
+  padding: 4px 8px; border-radius: 999px;
+  background: rgba(127, 182, 245, .11);
+  border: 1px solid rgba(127, 182, 245, .24);
+  box-shadow: 0 0 16px rgba(127, 182, 245, .14);
+}
+.ig-live i {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--ig-blue-2);
+  animation: igPulseDot 1.4s ease-in-out infinite;
+}
+@keyframes igPulseDot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .35; transform: scale(.7); }
+}
+.ig-route { display: block; width: 100%; height: 54px; margin-top: 10px; overflow: visible; }
+.ig-route-draw {
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  filter: drop-shadow(0 0 6px rgba(127, 182, 245, .6));
+}
+.ig-scene.is-active .ig-route-draw {
+  animation: igDrawRoute 3.6s cubic-bezier(.5, 0, .2, 1) .35s infinite;
+}
+@keyframes igDrawRoute {
+  0% { stroke-dashoffset: 360; }
+  48%, 100% { stroke-dashoffset: 0; }
+}
+.ig-route-stops {
+  display: flex; justify-content: space-between;
+  margin-top: -2px;
+  font-size: 7px; font-weight: 700; letter-spacing: 1.2px;
+  color: rgba(247, 242, 232, .3);
+}
+.ig-route-stops .ig-finish { color: var(--ig-blue-2); }
+.ig-stat {
+  margin-top: 9px;
+  font-family: 'Helvetica Neue', 'Arial Narrow', Impact, sans-serif;
+  font-size: 24px; font-weight: 900; letter-spacing: -.6px; line-height: 1;
+  color: var(--ig-cream);
+  font-variant-numeric: tabular-nums;
+}
+.ig-stat--blue {
+  color: var(--ig-blue-2);
+  letter-spacing: .4px;
+  text-shadow: 0 0 22px rgba(127, 182, 245, .4);
+}
+.ig-bar {
+  margin-top: 12px; height: 2px; border-radius: 2px;
+  background: rgba(255, 255, 255, .1);
+  overflow: hidden;
+}
+.ig-bar i {
+  display: block; height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(127, 182, 245, .4), var(--ig-blue-2));
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.ig-scene.is-active .ig-bar i {
+  animation: igGrowBar 1.3s cubic-bezier(.2, .8, .2, 1) .55s forwards;
+}
+@keyframes igGrowBar { to { transform: scaleX(1); } }
+.ig-scan {
+  position: absolute; left: 0; top: 0;
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(166, 205, 255, .65), transparent);
+  box-shadow: 0 0 12px rgba(127, 182, 245, .45);
+  pointer-events: none; opacity: 0;
+}
+.ig-scene.is-active .ig-scan {
+  animation: igScanDown 3.8s cubic-bezier(.4, 0, .2, 1) .8s infinite;
+}
+@keyframes igScanDown {
+  0%, 18% { transform: translateY(0); opacity: 0; }
+  28% { opacity: .9; }
+  75% { transform: translateY(132px); opacity: .65; }
+  100% { transform: translateY(132px); opacity: 0; }
+}
+
+/* ---------- 第三幕：训练数据 ---------- */
+.ig-train-hero {
+  display: flex; align-items: center; gap: 20px;
+  margin: 2px 0 18px;
+}
+.ig-ring-wrap {
+  position: relative;
+  width: 118px; height: 118px;
+  flex-shrink: 0;
+  display: grid; place-items: center;
+}
+.ig-ring-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ig-ring-progress { stroke-dashoffset: 326.7; }
+.ig-scene.is-active .ig-ring-progress {
+  animation: igRingDraw 1.7s cubic-bezier(.16, 1, .3, 1) .45s forwards;
+}
+@keyframes igRingDraw {
+  to { stroke-dashoffset: 81.7; }
+}
+.ig-ring-center { position: relative; z-index: 2; text-align: center; line-height: 1; }
+.ig-ring-center b {
+  font-family: 'Helvetica Neue', 'Arial Narrow', Impact, sans-serif;
+  font-size: 28px; font-weight: 900; letter-spacing: -1px;
+  color: var(--ig-cream);
+  font-variant-numeric: tabular-nums;
+}
+.ig-ring-center b span { font-size: 13px; color: var(--ig-blue-2); margin-left: 1px; }
+.ig-ring-center em {
+  display: block; margin-top: 7px;
+  font-style: normal; font-size: 9px; letter-spacing: 1.2px;
+  color: rgba(247, 242, 232, .42);
+}
+.ig-ring-pulse {
+  position: absolute; inset: 4px; border-radius: 50%;
+  border: 1px solid rgba(127, 182, 245, .3);
+  pointer-events: none;
+  opacity: 0;
+}
+.ig-scene.is-active .ig-ring-pulse {
+  animation: igOrbPulse 2.8s ease-out 1.2s infinite;
+}
+@keyframes igOrbPulse {
+  0% { transform: scale(.9); opacity: .85; }
+  100% { transform: scale(1.22); opacity: 0; }
+}
+.ig-week-card {
+  flex: 1; min-width: 0;
+  padding: 11px 12px 9px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .035);
+  border: 1px solid rgba(255, 255, 255, .09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05);
+  backdrop-filter: blur(12px);
+}
+.ig-week-head {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 7.5px; font-weight: 700; letter-spacing: 1.4px;
+  color: rgba(247, 242, 232, .42);
+}
+.ig-week-up { color: var(--ig-blue-2); letter-spacing: .7px; }
+.ig-bars {
+  display: flex; align-items: flex-end; gap: 6px;
+  height: 58px; margin-top: 10px;
+}
+.ig-bars i {
+  flex: 1; height: var(--h);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(180deg, rgba(127, 182, 245, .55), rgba(127, 182, 245, .1));
+  transform-origin: bottom;
+  transform: scaleY(0);
+}
+.ig-bars i.on {
+  background: linear-gradient(180deg, #F7F2E8, #7FB6F5);
+  box-shadow: 0 0 16px rgba(127, 182, 245, .55);
+}
+.ig-scene.is-active .ig-bars i {
+  animation: igBarGrow .9s cubic-bezier(.16, 1, .3, 1) calc(.55s + var(--d, 0s)) forwards;
+}
+@keyframes igBarGrow { to { transform: scaleY(1); } }
+.ig-week-labels {
+  display: flex; align-items: center; gap: 6px;
+  margin-top: 6px;
+  font-size: 8px; font-weight: 600; color: rgba(247, 242, 232, .32);
+}
+.ig-week-labels span { flex: 1; text-align: center; }
+.ig-week-labels span.on { color: var(--ig-blue-2); }
+.ig-chips {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-top: 18px;
+}
+.ig-chips span {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .04);
+  font-size: 10.5px; letter-spacing: .5px;
+  color: rgba(247, 242, 232, .82);
+  transition: border-color .25s ease, background .25s ease;
+}
+.ig-chips span:first-child {
+  border-color: rgba(127, 182, 245, .32);
+  background: rgba(127, 182, 245, .09);
+  color: var(--ig-blue-2);
+}
+.ig-chips span:hover { border-color: rgba(127, 182, 245, .36); background: rgba(127, 182, 245, .07); }
+
+/* ---------- 第四幕：终章 CTA ---------- */
+.ig-scene--finale {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.ig-finale-rays {
+  position: absolute;
+  top: 46%; left: 50%;
+  width: 620px; height: 620px;
+  margin: -310px 0 0 -310px;
+  border-radius: 50%;
+  pointer-events: none; z-index: -1;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(127, 182, 245, .085) 0deg 1.4deg,
+    transparent 1.4deg 12deg
+  );
+  -webkit-mask-image: radial-gradient(circle, transparent 16%, #000 42%, transparent 72%);
+  mask-image: radial-gradient(circle, transparent 16%, #000 42%, transparent 72%);
+  animation: igSpin 42s linear infinite;
+}
+.ig-finale-watermark {
+  position: absolute;
+  top: 46%; left: 50%;
+  transform: translate(-50%, -54%);
+  font-family: 'Helvetica Neue', 'Arial Narrow', Impact, sans-serif;
+  font-size: clamp(170px, 52vw, 230px);
+  font-weight: 900; line-height: 1; letter-spacing: -8px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255, 255, 255, .07);
+  pointer-events: none; z-index: -1;
+}
+.ig-scene--finale.is-active .ig-finale-watermark {
+  animation: igWatermarkIn 1.3s cubic-bezier(.16, 1, .3, 1) both, igWatermarkFloat 7s ease-in-out 1.3s infinite alternate;
+}
+@keyframes igWatermarkIn {
+  from { opacity: 0; transform: translate(-50%, -54%) scale(.82); }
+  to { opacity: 1; transform: translate(-50%, -54%) scale(1); }
+}
+@keyframes igWatermarkFloat {
+  from { transform: translate(-50%, -54%) scale(1); }
+  to { transform: translate(-50%, -52%) scale(1.045); }
+}
+.ig-finale-rings {
+  position: relative;
+  width: 66px; height: 66px;
+  display: grid; place-items: center;
+  margin-bottom: 14px;
+}
+.ig-finale-rings::before {
+  content: '';
+  width: 22px; height: 22px; border-radius: 50%;
+  background: linear-gradient(135deg, #FFFFFF, var(--ig-blue));
+  box-shadow: 0 0 34px rgba(127, 182, 245, .85);
+  animation: igPulseDot 2.4s ease-in-out infinite;
+}
+.ig-finale-rings span {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 1px solid rgba(127, 182, 245, .45);
+  opacity: 0;
+}
+.ig-scene.is-active .ig-finale-rings span { animation: igRingWave 3s ease-out infinite; }
+.ig-scene.is-active .ig-finale-rings span:nth-child(2) { animation-delay: 1s; }
+.ig-scene.is-active .ig-finale-rings span:nth-child(3) { animation-delay: 2s; }
+@keyframes igRingWave {
+  0% { transform: scale(.55); opacity: .85; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+.ig-finale .ig-eyebrow { margin-bottom: 12px; }
+.ig-finale-logo {
+  font-size: 24px; font-weight: 900; letter-spacing: 12px;
+  padding-left: 12px;
+  color: rgba(247, 242, 232, .9);
+  margin-bottom: 12px;
+}
+.ig-scene--finale.is-active .ig-finale-logo {
+  animation: igLogoIn 1.4s cubic-bezier(.16, 1, .3, 1) .18s backwards;
+}
+@keyframes igLogoIn {
+  from { opacity: 0; letter-spacing: 14px; transform: scale(.95); }
+}
+.ig-finale-logo sup { font-size: 8px; letter-spacing: 0; color: var(--ig-blue-2); margin-left: 2px; }
+.ig-scene--finale .ig-title { margin-bottom: 24px; }
+.ig-enter {
+  position: relative;
+  display: inline-flex; align-items: center; gap: 10px;
+  border: none; cursor: pointer;
+  padding: 14px 24px; border-radius: 999px;
+  background: linear-gradient(135deg, #FFFFFF 0%, #F7F2E8 38%, #9FC9F8 100%);
+  color: #090C11;
+  font-size: 13px; font-weight: 800; letter-spacing: .6px;
+  overflow: hidden; isolation: isolate;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset, 0 14px 38px -10px rgba(127, 182, 245, .65);
+  animation: igBtnPulse 2.6s ease-in-out .6s infinite;
+  transition: transform .2s ease;
+}
+@keyframes igBtnPulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .3) inset, 0 14px 38px -10px rgba(127, 182, 245, .5); }
+  50% { box-shadow: 0 0 0 1px rgba(255, 255, 255, .45) inset, 0 16px 48px -8px rgba(127, 182, 245, .95); }
+}
+.ig-enter::after {
+  content: '';
+  position: absolute; top: 0; left: -120%;
+  width: 70%; height: 100%;
+  background: linear-gradient(105deg, transparent, rgba(255, 255, 255, .75), transparent);
+  transform: skewX(-20deg);
+  animation: igBtnShine 3.2s cubic-bezier(.4, 0, .2, 1) 1.1s infinite;
+  pointer-events: none;
+}
+@keyframes igBtnShine {
+  0%, 55% { left: -120%; }
+  100% { left: 170%; }
+}
+.ig-enter-halo {
+  position: absolute; inset: -18px;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 182, 245, .45);
+  z-index: -1; pointer-events: none;
+  animation: igHaloPulse 2.6s ease-out infinite;
+}
+@keyframes igHaloPulse {
+  0% { transform: scale(.94); opacity: .8; }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+.ig-enter:active { transform: scale(.96); }
+.ig-enter span:not(.ig-enter-halo) { position: relative; z-index: 1; }
+.ig-arrow { font-size: 15px; line-height: 1; }
+.ig-finale-foot {
+  margin-top: 22px;
+  font-size: 8.5px; letter-spacing: 2.6px;
+  color: rgba(247, 242, 232, .32);
+}
+.ig-scene--finale.is-active .ig-enter {
+  animation: igReveal .88s cubic-bezier(.16, .84, .24, 1) .38s backwards, igBtnPulse 2.6s ease-in-out 1.3s infinite;
+}
+
+/* ---------- 底部控制栏 ---------- */
+.ig-bottom {
+  position: relative; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 20px calc(16px + env(safe-area-inset-bottom));
+  flex-shrink: 0;
+}
+.ig-dots { display: flex; align-items: center; gap: 7px; min-width: 76px; }
+.ig-dot-btn {
+  border: none; padding: 4px 0; background: transparent;
+  cursor: pointer; display: flex; align-items: center;
+}
+.ig-dot-btn span {
+  display: block; width: 7px; height: 7px; border-radius: 50%;
+  background: rgba(255, 255, 255, .2);
+  transition: all .35s ease;
+}
+.ig-dot-btn.is-done span { background: rgba(127, 182, 245, .45); }
+.ig-dot-btn.is-active span {
+  width: 22px; border-radius: 5px;
+  background: var(--ig-blue-2);
+  box-shadow: 0 0 12px rgba(127, 182, 245, .65);
+}
+.ig-counter {
+  display: flex; align-items: baseline; gap: 5px;
+  font-family: 'Helvetica Neue', 'Arial Narrow', sans-serif;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 1px;
+}
+.ig-counter b { font-size: 14px; color: var(--ig-cream); }
+.ig-counter span { font-size: 10px; color: rgba(247, 242, 232, .36); }
+.ig-next {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid rgba(255, 255, 255, .16);
+  background: rgba(255, 255, 255, .05);
+  color: rgba(247, 242, 232, .86);
+  font-size: 11px; letter-spacing: .5px;
+  padding: 8px 14px; border-radius: 999px;
+  cursor: pointer; min-width: 76px; justify-content: center;
+  backdrop-filter: blur(8px);
+  transition: background .2s ease, border-color .2s ease;
+}
+.ig-next:hover { background: rgba(255, 255, 255, .1); border-color: rgba(255, 255, 255, .28); }
+.ig-next-hint {
+  min-width: 76px; text-align: center;
+  font-size: 10px; letter-spacing: 1.5px;
+  color: rgba(247, 242, 232, .34);
+}
+
+/* ---------- 矮屏适配 ---------- */
+@media (max-height: 700px) {
+  .ig-mega { font-size: 100px; }
+  .ig-title { font-size: 32px; }
+  .ig-sub { margin-top: 10px; font-size: 12px; }
+  .ig-grid-cards { margin-top: 12px; }
+  .ig-card--wide { min-height: 126px; }
+  .ig-route { height: 40px; }
+  .ig-route-stops { display: none; }
+  .ig-train-hero { gap: 15px; margin-bottom: 10px; }
+  .ig-ring-wrap { width: 88px; height: 88px; }
+  .ig-ring-center b { font-size: 22px; }
+  .ig-ring-center em { font-size: 8px; margin-top: 5px; }
+  .ig-bars { height: 44px; }
+  .ig-chips { margin-top: 12px; }
+  .ig-finale-rays { width: 520px; height: 520px; margin: -260px 0 0 -260px; }
+}
+@media (max-width: 380px) {
+  .ig-keynote { display: none; }
+  .ig-top { padding-left: 16px; padding-right: 16px; }
+  .ig-progress { padding-left: 16px; padding-right: 16px; }
+  .ig-bottom { padding-left: 16px; padding-right: 16px; }
+  .ig-scene { width: calc(100% - 36px); }
+  .ig-chips { gap: 6px; }
+  .ig-chips span { padding: 6px 9px; font-size: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ig-stage *, .ig-stage *::before, .ig-stage *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+  .ig-moving-dot { display: none; }
+}
+/* ---------------- 小炼 AI 助手（Function Calling） ---------------- */
+.ai-fab {
+  position: fixed;
+  right: max(14px, calc(50% - 226px));
+  bottom: calc(86px + env(safe-area-inset-bottom));
+  z-index: 65;
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, rgba(31, 35, 43, .96), rgba(20, 24, 32, .96));
+  border: 1px solid rgba(127, 182, 245, .45);
+  color: var(--ink);
+  font-size: 13px; font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, .45), 0 0 24px rgba(127, 182, 245, .16);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  cursor: pointer;
+}
+.ai-fab.mini { padding-right: 7px; }
+.ai-fab.mini .ai-fab-label { display: none; }
+.ai-fab-orb {
+  width: 27px; height: 27px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--ink), var(--accent));
+  color: #0E1014; font-size: 10px; font-weight: 900; letter-spacing: -.4px;
+}
+.ai-panel {
+  position: fixed; inset: 0; z-index: 78;
+  background: var(--bg);
+  background-image: radial-gradient(620px 360px at 85% -6%, rgba(127, 182, 245, .16) 0%, rgba(127, 182, 245, 0) 70%);
+  display: none; flex-direction: column;
+}
+.ai-panel.show { display: flex; }
+.ai-head {
+  width: 100%; max-width: 480px; margin: 0 auto;
+  height: 58px; padding: 0 12px;
+  display: flex; align-items: center; gap: 10px;
+  border-bottom: 1px solid var(--line);
+  background: rgba(14, 16, 20, .9);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.ai-back {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--ink); font-size: 20px; line-height: 1; cursor: pointer;
+}
+.ai-head-main { flex: 1; min-width: 0; }
+.ai-head-title { font-size: 15px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 7px; }
+.ai-head-title i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2); box-shadow: 0 0 10px rgba(166, 205, 255, .9); }
+.ai-head-sub { font-size: 11px; color: var(--faint); margin-top: 3px; letter-spacing: .2px; }
+.ai-reset {
+  padding: 7px 11px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line);
+  color: var(--ink-2); font-size: 12px; cursor: pointer;
+}
+.ai-msgs::-webkit-scrollbar { width: 4px; }
+.ai-msgs::-webkit-scrollbar-thumb { background: rgba(127, 182, 245, .28); border-radius: 999px; }
+.ai-msgs::-webkit-scrollbar-track { background: transparent; }
+.ai-msgs {
+  flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  width: 100%; max-width: 480px; margin: 0 auto;
+  padding: 18px 16px 10px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.ai-msg {
+  max-width: 86%;
+  padding: 11px 14px;
+  border-radius: 18px;
+  font-size: 14px; line-height: 1.68;
+  word-break: break-word;
+  animation: aiMsgIn .26s ease both;
+}
+@keyframes aiMsgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.ai-msg.user {
+  align-self: flex-end;
+  background: linear-gradient(135deg, var(--accent-3), #3D6FD0);
+  color: #FFFFFF;
+  border-bottom-right-radius: 6px;
+  box-shadow: 0 8px 20px -12px rgba(74, 134, 232, .9);
+}
+.ai-msg.bot {
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  border-bottom-left-radius: 6px;
+}
+.ai-msg.bot strong { color: var(--accent-2); font-weight: 700; }
+.ai-msg .line + .line { margin-top: 4px; }
+.ai-welcome-tag {
+  display: inline-block; margin-bottom: 7px;
+  font-size: 10px; letter-spacing: 1.4px; font-weight: 800;
+  color: var(--accent-2); text-transform: uppercase;
+}
+.ai-typing { display: flex; gap: 5px; align-items: center; height: 18px; }
+.ai-typing i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent-2); opacity: .45;
+  animation: aiDot 1.1s infinite ease-in-out;
+}
+.ai-typing i:nth-child(2) { animation-delay: .16s; }
+.ai-typing i:nth-child(3) { animation-delay: .32s; }
+@keyframes aiDot { 0%, 80%, 100% { opacity: .3; transform: scale(.8); } 40% { opacity: 1; transform: scale(1); } }
+.ai-quick {
+  width: 100%; max-width: 480px; margin: 0 auto;
+  display: flex; gap: 8px; overflow-x: auto;
+  padding: 6px 16px 10px;
+  -webkit-overflow-scrolling: touch;
+}
+.ai-quick::-webkit-scrollbar { display: none; }
+.ai-chip {
+  flex: none; padding: 8px 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line-2);
+  color: var(--ink-2); font-size: 12.5px; white-space: nowrap; cursor: pointer;
+}
+.ai-chip:active { border-color: var(--accent); color: var(--accent-2); }
+.ai-form {
+  width: 100%; max-width: 480px; margin: 0 auto;
+  display: flex; gap: 8px; align-items: center;
+  padding: 10px 14px calc(12px + env(safe-area-inset-bottom));
+  background: rgba(14, 16, 20, .96);
+  border-top: 1px solid var(--line);
+}
+.ai-form input {
+  flex: 1; height: 44px; min-width: 0;
+  border-radius: 999px; border: 1px solid var(--line-2);
+  background: var(--card); color: var(--ink);
+  padding: 0 16px; font-size: 14px; outline: none;
+}
+.ai-form input:focus { border-color: rgba(127, 182, 245, .72); }
+.ai-form input::placeholder { color: var(--faint); }
+.ai-send {
+  flex: none; width: 44px; height: 44px; border-radius: 50%;
+  border: none; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-2), var(--accent-3));
+  color: #FFFFFF; font-size: 17px; font-weight: 800;
+}
+.ai-send:disabled { opacity: .45; cursor: default; }
+.ai-reset.armed { border-color: rgba(255, 107, 107, .55); color: var(--red); }
+
+/* ---------------- 本次完善：订单筛选 / 订单摘要 / 会员卡分组 / 小炼快捷动作 ---------------- */
+.order-filters {
+  display: flex; gap: 8px; overflow-x: auto;
+  margin: 2px 0 12px; padding-bottom: 2px;
+  -webkit-overflow-scrolling: touch;
+}
+.order-filters::-webkit-scrollbar { display: none; }
+.order-filters button {
+  flex: none; padding: 7px 13px; border-radius: 999px;
+  background: var(--card-2); border: 1px solid var(--line);
+  color: var(--sub); font-size: 12.5px; cursor: pointer;
+}
+.order-filters button.on {
+  background: var(--accent-bg); border-color: rgba(127, 182, 245, .4);
+  color: var(--accent-2); font-weight: 700;
+}
+.row .name.order-goods { font-size: 14.5px; letter-spacing: 0; white-space: normal; }
+.row .meta.order-meta { word-break: break-all; }
+.btn.danger {
+  background: rgba(255, 107, 107, .12);
+  border: 1px solid rgba(255, 107, 107, .38);
+  color: var(--red);
+}
+.card-group-title {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--sub); letter-spacing: .5px;
+  margin: 14px 0 4px; padding-top: 12px; border-top: 1px solid var(--line);
+}
+.card-group-title:first-child { border-top: none; padding-top: 0; margin-top: 2px; }
+.card-group-title span { color: var(--faint); font-size: 11.5px; letter-spacing: 0; }
+#myCards .row.is-history { opacity: .62; }
+.ai-actions {
+  display: flex; flex-wrap: wrap; gap: 7px;
+  margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.ai-action {
+  padding: 7px 12px; border-radius: 999px;
+  background: var(--accent-bg); border: 1px solid rgba(127, 182, 245, .35);
+  color: var(--accent-2); font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.ai-action:active { background: rgba(127, 182, 245, .24); }
+.tr-hero .tr-sec-row { position: relative; display: flex; gap: 8px; margin-top: 8px; }
+.tr-hero .tr-sec-row .btn { margin-top: 0; flex: 1; min-width: 0; padding: 0 8px; }
+</style>
+</head>
+<body>
+<!-- 发布会式预览界面：首次进入先播放，结束后再进入登录/操作界面 -->
+<div id="introStage" class="ig-stage" role="dialog" aria-label="炼域 发布会预览">
+  <div class="ig-aurora" aria-hidden="true">
+    <span class="ig-a ig-a1"></span>
+    <span class="ig-a ig-a2"></span>
+    <span class="ig-a ig-a3"></span>
+  </div>
+  <div class="ig-grid" aria-hidden="true"></div>
+  <div class="ig-spot" aria-hidden="true"></div>
+  <div class="ig-sweep" aria-hidden="true"></div>
+  <div class="ig-vignette" aria-hidden="true"></div>
+  <div class="ig-grain" aria-hidden="true"></div>
+
+  <header class="ig-top">
+    <div class="ig-brand">
+      <span class="ig-brand-mark">炼</span>
+      <span class="ig-brand-name">炼域</span>
+    </div>
+    <div class="ig-top-right">
+      <span class="ig-keynote"><i></i>KEYNOTE 2026</span>
+      <button type="button" class="ig-skip" id="igSkipBtn">跳过预览</button>
+    </div>
+  </header>
+
+  <div class="ig-progress" aria-hidden="true">
+    <span class="ig-progress-seg"></span>
+    <span class="ig-progress-seg"></span>
+    <span class="ig-progress-seg"></span>
+    <span class="ig-progress-seg"></span>
+  </div>
+
+  <main class="ig-body">
+    <!-- 第一幕：炼域 主视觉 -->
+    <section class="ig-scene ig-scene--hero is-active" data-scene="0" aria-hidden="false">
+      <div class="ig-orbit" aria-hidden="true">
+        <svg class="ig-track-svg" viewBox="0 0 560 420" fill="none">
+          <defs>
+            <linearGradient id="igTrackGrad" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#7FB6F5" stop-opacity="0" />
+              <stop offset="0.45" stop-color="#A6CDFF" stop-opacity="0.9" />
+              <stop offset="1" stop-color="#7FB6F5" stop-opacity="0" />
+            </linearGradient>
+            <filter id="igTrackGlow" x="-200%" y="-200%" width="500%" height="500%">
+              <feGaussianBlur stdDeviation="4" result="b" />
+              <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+            </filter>
+          </defs>
+          <path d="M -10 330 C 130 120, 330 54, 552 126" stroke="rgba(247,242,232,0.07)" stroke-width="1" stroke-dasharray="2 8" />
+          <path id="igHeroPath" d="M -10 330 C 130 120, 330 54, 552 126" stroke="url(#igTrackGrad)" stroke-width="1.5" />
+          <circle class="ig-moving-dot" r="4.5" fill="#A6CDFF" filter="url(#igTrackGlow)">
+            <animateMotion dur="4.8s" repeatCount="indefinite" rotate="auto">
+              <mpath href="#igHeroPath" />
+            </animateMotion>
+          </circle>
+        </svg>
+        <span class="ig-hero-ring ig-hr1"></span>
+        <span class="ig-hero-ring ig-hr2"></span>
+      </div>
+
+      <div class="ig-eyebrow ig-rise" style="--d:.04s"><span class="ig-eyebrow-bar"></span>炼域 · PRIVATE TRAINING STUDIO</div>
+
+      <div class="ig-mega-wrap ig-rise" style="--d:.12s">
+        <div class="ig-mega" aria-label="炼域">
+          <div class="ig-mega-row">
+            <span class="ig-d-mask"><span class="ig-digit" style="--d:.18s">炼</span></span>
+            <span class="ig-d-mask"><span class="ig-digit ig-digit--stroke" style="--d:.34s">域</span></span>
+            <span class="ig-mega-dot" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="ig-mega-unit">
+          <span>PRIVATE TRAINING</span>
+          <span class="ig-mega-rule"></span>
+          <span>EST. 2026</span>
+        </div>
+      </div>
+
+      <h1 class="ig-title ig-rise" style="--d:.34s">每一组，<br /><em>都算数。</em></h1>
+      <p class="ig-sub ig-rise" style="--d:.44s">私教约课、会员钱包、健身商城与训练记录，<br />一个为训练者打造的全链路健身空间。</p>
+
+      <div class="ig-hero-meta ig-rise" style="--d:.52s">
+        <div class="ig-meta-track">
+          <span>BOOK A SESSION</span><i></i><span>MANAGE WALLET</span><i></i><span>TRACK TRAINING</span><i></i><span>SHOP FITNESS</span><i></i>
+          <span>BOOK A SESSION</span><i></i><span>MANAGE WALLET</span><i></i><span>TRACK TRAINING</span><i></i><span>SHOP FITNESS</span><i></i>
+        </div>
+      </div>
+
+      <div class="ig-hero-deco" aria-hidden="true">
+        <span class="ig-deco-cross">＋</span>
+        <span>EST. 2026</span>
+        <span>PRIVATE STUDIO</span>
+      </div>
+    </section>
+
+    <!-- 第二幕：功能体验 Bento -->
+    <section class="ig-scene ig-scene--features" data-scene="1" aria-hidden="true">
+      <div class="ig-eyebrow ig-rise" style="--d:.04s"><span class="ig-eyebrow-bar"></span>THE EXPERIENCE</div>
+      <h1 class="ig-title ig-rise" style="--d:.12s">从约课到训练，<br /><em>尽在掌握。</em></h1>
+
+      <div class="ig-grid-cards">
+        <div class="ig-card ig-card--wide" style="--d:.20s">
+          <div class="ig-card-shine" aria-hidden="true"></div>
+          <div class="ig-card-head">
+            <div>
+              <div class="ig-kicker">PRIVATE COACHING · LIVE SCHEDULE</div>
+              <div class="ig-card-title">私教约课</div>
+            </div>
+            <span class="ig-live"><i></i>LIVE</span>
+          </div>
+          <div class="ig-card-desc">私教排期、剩余名额实时可查；次卡优先，无卡扣余额</div>
+          <svg class="ig-route" viewBox="0 0 300 74" fill="none" aria-hidden="true">
+            <defs>
+              <filter id="igRouteGlow" x="-200%" y="-200%" width="500%" height="500%">
+                <feGaussianBlur stdDeviation="2.5" result="b" />
+                <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+              </filter>
+            </defs>
+            <path d="M8 58 C 44 58, 42 18, 82 18 S 126 62, 164 62 S 204 14, 292 16" stroke="rgba(247,242,232,0.14)" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 7" />
+            <path id="igRoutePath" class="ig-route-draw" d="M8 58 C 44 58, 42 18, 82 18 S 126 62, 164 62 S 204 14, 292 16" stroke="#A6CDFF" stroke-width="2.4" stroke-linecap="round" />
+            <circle cx="8" cy="58" r="3.4" fill="#A6CDFF" />
+            <circle cx="292" cy="16" r="3.4" fill="#A6CDFF" />
+            <circle cx="82" cy="18" r="2.2" fill="rgba(247,242,232,0.65)" />
+            <circle cx="164" cy="62" r="2.2" fill="rgba(247,242,232,0.65)" />
+            <circle class="ig-moving-dot" r="4.2" fill="#A6CDFF" filter="url(#igRouteGlow)">
+              <animateMotion dur="3.6s" repeatCount="indefinite" rotate="auto">
+                <mpath href="#igRoutePath" />
+              </animateMotion>
+            </circle>
+          </svg>
+          <div class="ig-route-stops">
+            <span>MON</span><span>WED</span><span>FRI</span><span class="ig-finish">SUN</span>
+          </div>
+        </div>
+
+        <div class="ig-card" style="--d:.30s">
+          <div class="ig-card-shine" aria-hidden="true"></div>
+          <span class="ig-scan" aria-hidden="true"></span>
+          <div class="ig-card-top">
+            <span class="ig-kicker">WALLET</span>
+            <span class="ig-badge ig-badge--blue">ONE</span>
+          </div>
+          <div class="ig-stat">1 WALLET</div>
+          <div class="ig-card-desc">会员钱包<br />办卡 · 约课 · 购物通用</div>
+          <div class="ig-bar"><i style="width: 82%"></i></div>
+        </div>
+
+        <div class="ig-card" style="--d:.38s">
+          <div class="ig-card-shine" aria-hidden="true"></div>
+          <div class="ig-card-top">
+            <span class="ig-kicker">TRAINING</span>
+            <span class="ig-badge">4 VIEWS</span>
+          </div>
+          <div class="ig-stat ig-stat--blue">DAY 01</div>
+          <div class="ig-card-desc">训练计划<br />动作 · 记录 · 复盘</div>
+          <div class="ig-bar"><i style="width: 64%"></i></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三幕：训练数据闭环 -->
+    <section class="ig-scene ig-scene--training" data-scene="2" aria-hidden="true">
+      <div class="ig-eyebrow ig-rise" style="--d:.04s"><span class="ig-eyebrow-bar"></span>SMART TRAINING · PLAN · LOG · REVIEW</div>
+
+      <div class="ig-train-hero ig-rise" style="--d:.12s">
+        <div class="ig-ring-wrap">
+          <svg viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="igRingGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#F7F2E8" />
+                <stop offset="1" stop-color="#7FB6F5" />
+              </linearGradient>
+            </defs>
+            <circle cx="60" cy="60" r="52" stroke="rgba(247,242,232,0.09)" stroke-width="7" />
+            <circle class="ig-ring-progress" cx="60" cy="60" r="52" stroke="url(#igRingGrad)" stroke-width="7" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7" transform="rotate(-90 60 60)" />
+          </svg>
+          <div class="ig-ring-center"><b>75<span>%</span></b><em>本周完成</em></div>
+          <div class="ig-ring-pulse" aria-hidden="true"></div>
+        </div>
+
+        <div class="ig-week-card">
+          <div class="ig-week-head"><span>WEEKLY VOLUME</span><span class="ig-week-up">+18%</span></div>
+          <div class="ig-bars">
+            <i style="--h:42%; --d:.02s"></i>
+            <i style="--h:68%; --d:.08s"></i>
+            <i style="--h:50%; --d:.14s"></i>
+            <i style="--h:88%; --d:.20s"></i>
+            <i style="--h:62%; --d:.26s"></i>
+            <i class="on" style="--h:100%; --d:.32s"></i>
+            <i style="--h:56%; --d:.38s"></i>
+          </div>
+          <div class="ig-week-labels">
+            <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span class="on">S</span><span>S</span>
+          </div>
+        </div>
+      </div>
+
+      <h1 class="ig-title ig-rise" style="--d:.24s">练得清楚，<br /><em>进步看得见。</em></h1>
+      <p class="ig-sub ig-rise" style="--d:.34s">计划、动作、记录、复盘——<br />每一次训练，都留下可回看的轨迹。</p>
+
+      <div class="ig-chips ig-rise" style="--d:.44s">
+        <span>01 计划</span><span>02 动作</span><span>03 记录</span><span>04 复盘</span>
+      </div>
+    </section>
+
+    <!-- 第四幕：终章 CTA -->
+    <section class="ig-scene ig-scene--finale ig-finale" data-scene="3" aria-hidden="true">
+      <div class="ig-finale-rays" aria-hidden="true"></div>
+      <div class="ig-finale-watermark" aria-hidden="true">GYM</div>
+      <div class="ig-finale-rings ig-rise" style="--d:.06s" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </div>
+
+      <div class="ig-eyebrow ig-rise" style="--d:.12s">READY TO TRAIN</div>
+      <div class="ig-finale-logo ig-rise" style="--d:.18s">炼域<sup>®</sup></div>
+      <h1 class="ig-title ig-rise" style="--d:.26s">现在，<br /><em>开始训练。</em></h1>
+
+      <button type="button" class="ig-enter" id="igEnterBtn">
+        <span class="ig-enter-halo" aria-hidden="true"></span>
+        <span>进入炼域</span>
+        <span class="ig-arrow">→</span>
+      </button>
+
+      <div class="ig-finale-foot ig-rise" style="--d:.46s">PRIVATE TRAINING · WALLET · SHOP · TRAINING LOG</div>
+    </section>
+  </main>
+
+  <footer class="ig-bottom">
+    <div class="ig-dots">
+      <button type="button" class="ig-dot-btn is-active" aria-label="第 1 幕：序章"><span></span></button>
+      <button type="button" class="ig-dot-btn" aria-label="第 2 幕：体验"><span></span></button>
+      <button type="button" class="ig-dot-btn" aria-label="第 3 幕：训练"><span></span></button>
+      <button type="button" class="ig-dot-btn" aria-label="第 4 幕：起跑"><span></span></button>
+    </div>
+    <div class="ig-counter"><b id="igCounterNum">01</b><span>/ 04</span></div>
+    <button type="button" class="ig-next" id="igNextBtn">下一步 <span>→</span></button>
+    <span class="ig-next-hint hidden" id="igNextHint">轻触进入</span>
+  </footer>
+</div>
+
+<div id="app">
+  <!-- 登录 -->
+  <div id="loginView" class="login">
+    <div class="mark">炼域 · EST. 2026</div>
+    <h2>炼域</h2>
+    <p>私教训练 · 会员商城</p>
+    <div class="field">
+      <label>手机号</label>
+      <input type="text" id="loginPhone" placeholder="请输入手机号" value="13800000002" />
+    </div>
+    <div class="field">
+      <label>密码</label>
+      <input type="password" id="loginPwd" placeholder="请输入密码" value="123456" />
+    </div>
+    <button class="btn primary big" id="loginBtn">登录</button>
+    <div class="hint">演示账号：会员 13800000002 / 123456（李娜）<br>店长 13800000001 / 123456（张伟，后台 8088 用）</div>
+    <div class="foot">还没有账号？<a id="toRegister" href="javascript:;">注册一个</a><span style="opacity:.3;margin:0 8px">|</span><a href="javascript:;" data-intro-replay style="color:var(--accent-2)">观看发布会</a></div>
+  </div>
+
+  <!-- 主体 -->
+  <div id="mainView" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="shop">炼域</div>
+        <div class="brand-line"></div>
+        <div class="sub">Private Training</div>
+      </div>
+      <div class="user" id="topUser"></div>
+    </div>
+
+    <!-- 首页 -->
+    <div class="page" id="tab-home">
+      <div class="banner">
+        <button type="button" class="banner-replay" data-intro-replay><span class="bp-dot"></span>发布会</button>
+        <div class="eyebrow">会员钱包</div>
+        <h3>你好，<span id="homeName">会员</span></h3>
+        <div class="divider"></div>
+        <div class="lab">可用余额</div>
+        <div class="money" id="homeBalance">¥0.00</div>
+      </div>
+      <div class="quick">
+        <div id="goCourse">
+          <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M4.5 9.6v4.8M7.5 7.6v8.8M16.5 7.6v8.8M19.5 9.6v4.8M7.5 12h9"/></svg></span>
+          <b>约私教课</b>
+          <em>Book a session</em>
+        </div>
+        <div id="goShop">
+          <span class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"><path d="M5.4 8.4h13.2l.9 11.6H4.5z"/><path d="M9 8.4V6.7a3 3 0 0 1 6 0v1.7"/></svg></span>
+          <b>逛商城</b>
+          <em>Shop</em>
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-title">近期课程 <small id="goCourse2" style="color:var(--brand-2);font-size:13px">全部 ›</small></div>
+        <div id="homeCourses"><div class="empty">加载中…</div></div>
+      </div>
+    </div>
+
+    <!-- 课程 -->
+    <div class="page hidden" id="tab-course">
+      <div class="card">
+        <div class="card-title">可预约课程 <small>次卡优先，无卡扣余额</small></div>
+        <div class="cal" id="calBar"></div>
+        <div id="scheduleList"><div class="empty">加载中…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">办卡 · 次 / 月 / 季 / 年卡 <small>余额支付 · 买完即开卡</small></div>
+        <div id="setmealList"><div class="empty">加载中…</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">我的预约 <small id="myBookingCount"></small></div>
+        <div id="myBookings"><div class="empty">暂无预约</div></div>
+      </div>
+    </div>
+
+    <!-- 训练 -->
+    <div class="page hidden" id="tab-training">
+      <div class="tr-head">
+        <div>
+          <div class="t">训练</div>
+          <div class="s">按自己的节奏，记录每一次训练</div>
+        </div>
+        <button class="tr-cal" id="trCalendarBtn">训练日历</button>
+      </div>
+      <div class="tr-status" id="trStatus"><i></i><span>还没有在用的计划</span></div>
+      <div class="tr-hero" id="trHero"><div class="empty">加载中…</div></div>
+      <div class="tr-free" id="trFree">
+        <span class="plus">+</span>
+        <div><b>随心练</b><em>不设计划，随练随记</em></div>
+        <span class="arrow">›</span>
+      </div>
+      <div class="tr-tabs" id="trTabs">
+        <div class="on" data-ttab="plan">计划</div>
+        <div data-ttab="action">动作</div>
+        <div data-ttab="record">记录</div>
+        <div data-ttab="review">复盘</div>
+      </div>
+      <div id="trPane-plan"><div class="empty">加载中…</div></div>
+      <div id="trPane-action" class="hidden"><div class="empty">加载中…</div></div>
+      <div id="trPane-record" class="hidden"><div class="tr-pane-empty">还没有训练记录<br>选定计划开始训练后，这里会记录每一组</div></div>
+      <div id="trPane-review" class="hidden"><div class="tr-pane-empty">暂无可复盘的训练<br>完成训练后，这里会生成你的训练复盘</div></div>
+    </div>
+
+    <!-- 商城 -->
+    <div class="page hidden" id="tab-shop">
+      <div class="tabs" id="shopTabs">
+        <div class="on" data-cat="">全部</div>
+      </div>
+      <div class="card"><div id="productList"><div class="empty">加载中…</div></div></div>
+    </div>
+
+    <!-- 订单 -->
+    <div class="page hidden" id="tab-order">
+      <div class="card">
+        <div class="card-title">我的订单 <small>待支付订单支持余额支付</small></div>
+        <div class="order-filters" id="orderFilters">
+          <button type="button" class="on" data-ofilter="">全部</button>
+          <button type="button" data-ofilter="0">待支付</button>
+          <button type="button" data-ofilter="1">已支付</button>
+          <button type="button" data-ofilter="2">已取消</button>
+          <button type="button" data-ofilter="3">已退款</button>
+        </div>
+        <div id="myOrders"><div class="empty">暂无订单</div></div>
+      </div>
+    </div>
+
+    <!-- 我的 -->
+    <div class="page hidden" id="tab-mine">
+      <div class="card">
+        <div class="card-title">我的信息</div>
+        <div class="row"><div class="info"><div class="name" id="mineName">-</div><div class="meta" id="minePhone">-</div></div></div>
+        <div class="row-actions">
+          <button class="btn ghost" id="editProfile">改昵称</button>
+          <button class="btn ghost" id="changePwd">改密码</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">我的钱包 <small>办卡 · 约课 · 购物通用</small></div>
+        <div class="row">
+          <div class="info"><div class="name">钱包余额</div>
+            <div class="meta">充值 · 消费记录</div></div>
+          <div class="right"><div class="price" id="mineBalance">¥0.00</div></div>
+        </div>
+        <div class="row-actions">
+          <button class="btn ghost" id="topupBtn">在线充值</button>
+          <button class="btn ghost" id="walletLogBtn">查看明细</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">我的会员卡 <small id="myCardSummary"></small></div>
+        <div id="myCards"><div class="empty">加载中…</div></div>
+      </div>
+      <button class="btn big ghost" id="logoutBtn" style="margin-top:6px">退出登录</button>
+    </div>
+
+    <!-- 小炼 AI 助手入口 -->
+    <button type="button" class="ai-fab" id="aiFab" aria-label="打开小炼智能助手">
+      <span class="ai-fab-orb">AI</span><span class="ai-fab-label">问问小炼</span>
+    </button>
+
+    <!-- 底部导航 -->
+    <div class="nav" id="nav">
+      <div class="on" data-tab="home">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 10.8 12 4.4l8 6.4V20H4z"/></svg></span>首页</div>
+      <div data-tab="course">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="4" y="5.4" width="16" height="14.2" rx="1"/><path d="M4 9.7h16M8.6 3.4v3.6M15.4 3.4v3.6"/></svg></span>课程</div>
+      <div data-tab="training">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M6.5 8.5v7M17.5 8.5v7M4 10v4M20 10v4M6.5 12h11"/></svg></span>训练</div>
+      <div data-tab="shop">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M5.4 8.4h13.2l.9 11.6H4.5z"/><path d="M9 8.4V6.7a3 3 0 0 1 6 0v1.7"/></svg></span>商城</div>
+      <div data-tab="order">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M6.4 3.6h11.2v16.8l-2.8-1.8-2.8 1.8-2.8-1.8-2.8 1.8z"/><path d="M9.4 8.2h5.2M9.4 11.8h5.2"/></svg></span>订单</div>
+      <div data-tab="mine">
+        <span class="ico"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="12" cy="8.2" r="3.1"/><path d="M5.8 19.8c0-3.5 2.9-5.8 6.2-5.8s6.2 2.3 6.2 5.8"/></svg></span>我的</div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!-- 小炼 AI 助手（全屏聊天层） -->
+<div class="ai-panel" id="aiPanel" role="dialog" aria-label="小炼智能助手">
+  <div class="ai-head">
+    <button type="button" class="ai-back" id="aiBack" aria-label="返回">‹</button>
+    <div class="ai-head-main">
+      <div class="ai-head-title"><i></i>小炼 · 智能助手</div>
+      <div class="ai-head-sub">FUNCTION CALLING + RAG · 实时数据与训练科普</div>
+    </div>
+    <button type="button" class="ai-reset" id="aiReset">新对话</button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-quick" id="aiQuick">
+    <button type="button" class="ai-chip">我的余额和会员卡</button>
+    <button type="button" class="ai-chip">推荐训练计划</button>
+    <button type="button" class="ai-chip">增肌吃多少蛋白</button>
+    <button type="button" class="ai-chip">有什么健身餐</button>
+    <button type="button" class="ai-chip">杠铃卧推要点</button>
+    <button type="button" class="ai-chip">最近练了什么</button>
+  </div>
+  <form class="ai-form" id="aiForm">
+    <input type="text" id="aiInput" maxlength="300" placeholder="问小炼：余额、课程、训练计划、增肌饮食…" autocomplete="off" />
+    <button type="submit" class="ai-send" id="aiSend" aria-label="发送">↑</button>
+  </form>
+</div>
+
+<!-- 底部弹层：确认操作、商品详情都复用它 -->
+<div class="sheet-mask" id="sheetMask">
+  <div class="sheet" id="sheetBody"></div>
+</div>
+
+<!-- 训练计划详情（全屏覆盖层） -->
+<div class="tr-detail hidden" id="trDetail">
+  <div class="tr-detail-inner">
+    <div class="tr-detail-bar">
+      <button class="back" id="trDetailBack">‹</button>
+      <span class="tt" id="trDetailTitle">计划详情</span>
+    </div>
+    <div id="trDetailBody"></div>
+  </div>
+  <div class="tr-foot" id="trDetailFoot"></div>
+</div>
+
+<script>
+/* =========================================================================
+   移动端 H5（纯静态，无框架）
+   所有接口都走网关 7000，跟 PC 后台是同一套后端。
+   ========================================================================= */
+const API = 'http://localhost:7000';
+const TOKEN_KEY = 'gym_token';    // 登录后拿到的 JWT
+const token = () => localStorage.getItem(TOKEN_KEY);
+let me = null;                    // 当前登录会员
+let myCard = null;                // 首页展示余额用的卡
+let myOrders = [];                // 订单列表，详情弹层直接从里面取金额
+
+/* ---------- 基础工具 ---------- */
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast-item';
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 2000);
+}
+
+// 每个请求都带上 token，网关据此识别"我是谁"，前端不用再传 memberId
+async function req(path, opts) {
+  opts = opts || {};
+  const headers = {};
+  if (token()) headers['Authorization'] = 'Bearer ' + token();
+  const res = await fetch(API + path, { method: opts.method || 'GET', headers: headers });
+  if (res.status === 401) {
+    localStorage.removeItem(TOKEN_KEY);
+    localStorage.removeItem('gym_member');
+    me = null;
+    document.getElementById('mainView').classList.add('hidden');
+    document.getElementById('loginView').classList.remove('hidden');
+    toast('登录过期了，重新登录一下');
+    throw new Error('401');
+  }
+  if (res.status === 429) { if (!opts.silent) toast('操作太快啦，歇一下'); throw new Error('429'); }
+  const json = await res.json();
+  if (json.code !== 200) { if (!opts.silent) toast(json.message || '操作失败'); throw new Error(json.message); }
+  return json.data;
+}
+
+/* 首屏会同时触发首页、课程、订单、我的几块加载，同一份数据重复请求很容易撞上网关 5 QPS 限流。
+   这里做一层很短的请求合并缓存：并发只发一次，4 秒内复用；约课/取消/买卡后主动 dropCache。 */
+let reqCache = {};
+function cachedReq(key, fn, ttlMs, force) {
+  const now = Date.now();
+  const hit = reqCache[key];
+  if (!force && hit) {
+    if (hit.promise) return hit.promise;
+    if (now - hit.at < (ttlMs || 4000)) return Promise.resolve(hit.data);
+  }
+  const slot = { at: 0, data: null, promise: null };
+  reqCache[key] = slot;
+  slot.promise = Promise.resolve().then(fn).then(d => {
+    slot.data = d; slot.at = Date.now(); slot.promise = null; return d;
+  }, e => {
+    if (reqCache[key] === slot) delete reqCache[key];
+    throw e;
+  });
+  return slot.promise;
+}
+function dropCache() {
+  for (let i = 0; i < arguments.length; i++) delete reqCache[arguments[i]];
+}
+
+/* ---------- 底部弹层 ---------- */
+function openSheet(html) {
+  document.getElementById('sheetBody').innerHTML = html;
+  document.getElementById('sheetMask').classList.add('show');
+}
+function closeSheet() {
+  document.getElementById('sheetMask').classList.remove('show');
+}
+document.getElementById('sheetMask').onclick = e => { if (e.target.id === 'sheetMask') closeSheet(); };
+
+// 确认类操作统一走这里，不用原生 confirm（会卡住页面 JS）
+function confirmSheet(title, message, okText, onOk) {
+  openSheet('<h3>' + title + '</h3>' +
+    '<div class="desc">' + message + '</div>' +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">再想想</button>' +
+      '<button class="btn primary" id="sheetOk">' + okText + '</button>' +
+    '</div>');
+  document.getElementById('sheetOk').onclick = () => { closeSheet(); onOk(); };
+}
+
+const fmt = t => t ? String(t).replace('T', ' ').substring(5, 16) : '-';const money = v => '¥' + Number(v || 0).toFixed(2);
+
+function saveMe() { localStorage.setItem('gym_member', JSON.stringify(me)); }
+function loadMe() {
+  try { me = JSON.parse(localStorage.getItem('gym_member') || 'null'); } catch (e) { me = null; }
+  return me;
+}
+
+/* ---------- 登录 ---------- */
+document.getElementById('loginBtn').onclick = async () => {
+  const phone = document.getElementById('loginPhone').value.trim();
+  const pwd = document.getElementById('loginPwd').value;
+  if (!phone || !pwd) { toast('先填手机号和密码'); return; }
+  const m = await req('/api/member/login?phone=' + encodeURIComponent(phone) + '&password=' + encodeURIComponent(pwd), { method: 'POST' });
+  me = m;
+  if (m.token) localStorage.setItem(TOKEN_KEY, m.token);   // 登录接口返回的 JWT，后续请求都带它
+  saveMe();
+  enterApp();
+};
+
+/* ---------- 注册 ---------- */
+document.getElementById('toRegister').onclick = () => {
+  openSheet('<h3>注册会员</h3>' +
+    '<input id="regPhone" type="tel" maxlength="11" placeholder="手机号（1 开头的 11 位）" />' +
+    '<input id="regNick" placeholder="昵称（不填按手机尾号生成）" />' +
+    '<input id="regPwd" type="password" placeholder="密码（至少 6 位）" />' +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">取消</button>' +
+      '<button class="btn primary" id="regSubmit">注册并登录</button>' +
+    '</div>');
+  document.getElementById('regSubmit').onclick = doRegister;
+};
+
+async function doRegister() {
+  const phone = document.getElementById('regPhone').value.trim();
+  const nick = document.getElementById('regNick').value.trim();
+  const pwd = document.getElementById('regPwd').value;
+  if (!/^1\d{10}$/.test(phone)) { toast('手机号要是 1 开头的 11 位'); return; }
+  if (pwd.length < 6) { toast('密码至少 6 位'); return; }
+  const m = await req('/api/member/register?phone=' + encodeURIComponent(phone)
+    + '&password=' + encodeURIComponent(pwd) + '&nickname=' + encodeURIComponent(nick), { method: 'POST' });
+  closeSheet();
+  me = m;
+  if (m.token) localStorage.setItem(TOKEN_KEY, m.token);
+  saveMe();
+  enterApp();
+  toast('注册成功，欢迎加入炼域');
+}
+
+document.getElementById('logoutBtn').onclick = () => {
+  if (typeof aiClose === 'function') aiClose();
+  if (typeof aiResetChat === 'function') aiResetChat();
+  reqCache = {};
+  localStorage.removeItem('gym_member');
+  localStorage.removeItem(TOKEN_KEY);
+  me = null;
+  document.getElementById('mainView').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+};
+
+/* ---------- 进入应用 ---------- */
+function enterApp() {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('mainView').classList.remove('hidden');
+  if (typeof aiResetChat === 'function') aiResetChat();
+  reqCache = {};
+  document.getElementById('topUser').textContent = me.nickname || '';
+  document.getElementById('homeName').textContent = me.nickname || '会员';
+  document.getElementById('mineName').textContent = me.nickname || '-';
+  document.getElementById('minePhone').textContent = me.phone || '-';
+  loadHome();
+  loadSchedules();
+  loadSetmeals();
+  loadMyBookings();
+  loadShopTabs();
+  loadProducts('');
+  loadMyOrders();
+  loadMyCards();
+}
+
+/* ---------- 首页 ---------- */
+/* 卡片 ID 对会员没意义，一律翻成卡名（次卡/月卡/20次私教卡）。
+   下单、约课、订单、预约都要用，所以全局缓存一份。 */
+let cardNameById = {};
+let allCardsById = {};
+async function refreshCardNames(force) {
+  try {
+    const cards = await cachedReq('cards', () => req('/api/member/' + me.id + '/cards'), 4000, force) || [];
+    const map = {};
+    const full = {};
+    cards.forEach(c => { map[c.id] = c.cardName; full[c.id] = c; });
+    cardNameById = map;
+    allCardsById = full;
+    return cards;
+  } catch (e) { return []; }
+}
+const cardLabel = id => id ? (cardNameById[id] || ('卡 #' + id)) : '';
+
+/* 我已经约过、还没上的课：列表里这些直接显示"已约"，不让重复点 */
+let bookedScheduleIds = {};
+let bookingsCache = [];
+async function refreshBookedSchedules(force) {
+  try {
+    const data = await cachedReq('bookingPage',
+      () => req('/api/order/booking/page?page=1&size=50&memberId=' + me.id), 4000, force) || {};
+    bookingsCache = data.list || [];
+    const map = {};
+    bookingsCache.forEach(b => { if (b.status === 0) map[b.scheduleId] = true; });
+    bookedScheduleIds = map;
+  } catch (e) { /* 拿不到就当没约过，后端还会再拦一次 */ }
+}
+// 首页「近期课程」和课程页共用同一份排课缓存，避免同时请求两次
+async function fetchSchedules(force) {
+  return await cachedReq('schedules', () => req('/api/course/schedule/list'), 4000, force) || [];
+}
+
+async function loadHome() {
+  // 余额挂在会员身上：一个会员一个钱包，办卡、约课、买商品都从这里扣
+  try {
+    const b = await req('/api/member/' + me.id + '/wallet');
+    document.getElementById('homeBalance').textContent = money(Number(b || 0));
+  } catch (e) { /* 忽略，首页不显示余额 */ }
+
+  try {
+    const cards = await refreshCardNames();
+    myCard = (cards || []).find(c => c.status === 1) || (cards || [])[0] || null;
+  } catch (e) { /* 忽略 */ }
+
+  try {
+    await refreshBookedSchedules();
+    const schedules = await fetchSchedules();
+    const top = (schedules || []).slice(0, 3);
+    document.getElementById('homeCourses').innerHTML = top.map(s => {
+      const mine = bookedScheduleIds[s.id];
+      return '<div class="row"><div class="cover" style="background-image:url(' + courseCover(s.courseName) + ')"></div><div class="info"><div class="name">' + s.courseName + '</div>' +
+      '<div class="meta">' + fmt(s.startTime) + ' · ' + s.coachName + ' · 剩 ' + (s.capacity - s.booked) + ' 个名额</div></div>' +
+      '<div class="right">' + (mine
+        ? '<button class="btn ghost" disabled>已约</button>'
+        : '<button class="btn primary" data-book="' + s.id + '">预约</button>') + '</div></div>';
+    }).join('') || '<div class="empty">暂无排课</div>';
+    bindBookButtons();
+  } catch (e) { document.getElementById('homeCourses').innerHTML = '<div class="empty">加载失败</div>'; }
+}
+
+/* ---------- 课程 ---------- */
+let scheduleCache = [];   // 全部排课，日期条筛选用
+let calDay = '';          // 选中的日期（yyyy-MM-dd），空表示"全部"
+
+// 本地日期格式化：不用 toISOString，那个按 UTC 算，晚上 8 点以后会差一天
+function ymd(d) {
+  const p = n => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+async function loadSchedules() {
+  try {
+    await refreshCardNames();
+    await refreshBookedSchedules();
+    scheduleCache = await fetchSchedules();
+    renderCal();
+    renderSchedules();
+  } catch (e) { document.getElementById('scheduleList').innerHTML = '<div class="empty">加载失败</div>'; }
+}
+
+/* 日期条：今天起 7 天 + 一个"全部"，每个显示有几节课 */
+function renderCal() {
+  const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today.getTime() + i * 86400000);
+    days.push({ key: ymd(d), label: i === 0 ? '今天' : i === 1 ? '明天' : week[d.getDay()], num: (d.getMonth() + 1) + '/' + d.getDate() });
+  }
+  const cnt = k => scheduleCache.filter(s => String(s.startTime || '').slice(0, 10) === k).length;
+  document.getElementById('calBar').innerHTML =
+    '<div class="' + (calDay === '' ? 'on' : '') + '" data-day=""><b>全部</b>' + scheduleCache.length + ' 节</div>' +
+    days.map(d => '<div class="' + (calDay === d.key ? 'on' : '') + '" data-day="' + d.key + '">' +
+      '<b>' + d.label + '</b>' + d.num + (cnt(d.key) ? ' · ' + cnt(d.key) + '节' : '') + '</div>').join('');
+  document.querySelectorAll('#calBar div').forEach(el => {
+    el.onclick = () => { calDay = el.dataset.day; renderCal(); renderSchedules(); };
+  });
+}
+
+function renderSchedules() {
+  const list = calDay ? scheduleCache.filter(s => String(s.startTime || '').slice(0, 10) === calDay) : scheduleCache;
+  document.getElementById('scheduleList').innerHTML = list.map(s => {
+    const full = s.booked >= s.capacity;
+    const mine = bookedScheduleIds[s.id];
+    return '<div class="row"><div class="cover" style="background-image:url(' + courseCover(s.courseName) + ')"></div><div class="info">' +
+      '<div class="name">' + s.courseName + ' <span class="tag ' + (full ? 'red' : 'green') + '">' + (full ? '已满' : '剩 ' + (s.capacity - s.booked)) + '</span></div>' +
+      '<div class="meta">' + fmt(s.startTime) + '<br>' + s.coachName + ' · ' + s.duration + ' 分钟</div></div>' +
+      '<div class="right"><div class="price">' + money(s.price) + '</div>' +
+      '<div class="note">散客单节价</div>' +
+      (mine
+        ? '<button class="btn ghost" disabled style="margin-top:6px">已约</button>'
+        : '<button class="btn primary" data-book="' + s.id + '" ' + (full ? 'disabled' : '') + ' style="margin-top:6px">预约</button>') +
+      '</div></div>';
+  }).join('') || '<div class="empty">' + (calDay ? '这天没有排课，换个日期看看' : '暂无排课') + '</div>';
+  bindBookButtons();
+}
+
+function bindBookButtons() {
+  document.querySelectorAll('[data-book]').forEach(btn => {
+    btn.onclick = () => book(btn.dataset.book);
+  });
+}
+
+async function book(scheduleId) {
+  const res = await req('/api/order/booking?memberId=' + me.id + '&scheduleId=' + scheduleId, { method: 'POST' });
+  // 三种情况提示要说准：钱包扣钱 / 次卡扣 1 次 / 不限次卡根本不扣次数
+  const paid = res && Number(res.payAmount) > 0;
+  const card = res && res.cardId ? (allCardsById[res.cardId] || null) : null;
+  const unlimited = card && card.remainCount != null && card.remainCount < 0;
+  toast(paid
+    ? '预约成功，已从钱包扣 ' + money(res.payAmount)
+    : (unlimited ? '预约成功，用「' + card.cardName + '」上课，不扣次数'
+                 : '预约成功，已扣 1 次课' + (card ? '（' + card.cardName + '）' : '')));
+  dropCache('bookingPage', 'schedules', 'cards');
+  loadSchedules();
+  loadMyBookings();
+  loadHome();
+}
+
+async function loadMyBookings() {
+  try {
+    await refreshCardNames();
+    await refreshBookedSchedules();
+    const list = bookingsCache.slice().sort((a, b) => {
+      // 待上课排前面，且按上课时间最近优先；已取消沉底
+      if (a.status !== b.status) return a.status - b.status;
+      return String(a.startTime || '').localeCompare(String(b.startTime || ''));
+    });
+    const pending = list.filter(b => b.status === 0).length;
+    document.getElementById('myBookingCount').textContent = pending ? '待上课 ' + pending + ' 节' : '';
+    document.getElementById('myBookings').innerHTML = list.map(b =>
+      '<div class="row"><div class="info"><div class="name">' + (b.courseName || ('课程 #' + b.scheduleId)) +
+      ' <span class="tag ' + (['green', 'gray', 'red'][b.status] || 'gray') + '">' + ['待上课', '已完成', '已取消'][b.status] + '</span></div>' +
+      '<div class="meta">' + fmt(b.startTime) + ' · ' + (b.coachName || '') + ' · ' +
+      ((b.cardId || b.cardName) ? '用卡：' + (b.cardName || cardLabel(b.cardId))
+        : (Number(b.payAmount) > 0 ? '钱包支付 ¥' + Number(b.payAmount).toFixed(2) : '-')) + '</div></div>' +
+      '<div class="right">' + (b.status === 0 ? '<button class="btn ghost" data-cancel="' + b.id + '">取消</button>' : '') + '</div></div>'
+    ).join('') || '<div class="empty">还没有预约</div>';
+    document.querySelectorAll('[data-cancel]').forEach(btn => {
+      btn.onclick = () => {
+        confirmSheet('取消预约', '取消后名额和卡次数会一起退回，确定吗？', '确定取消', async () => {
+          await req('/api/order/booking/' + btn.dataset.cancel + '/cancel', { method: 'POST' });
+          toast('已取消，次数已退回');
+          dropCache('bookingPage', 'schedules', 'cards');
+          loadMyBookings(); loadSchedules(); loadHome();
+        });
+      };
+    });
+  } catch (e) { /* 忽略 */ }
+}
+
+/* ---------- 商城 ---------- */
+// 分类改成后台维护：进页面先拉一遍，筛选栏和商品详情里的分类名都用它
+let shopCats = [];
+const catText = id => { const hit = shopCats.find(c => String(c.id) === String(id)); return hit ? hit.name : ('分类' + id); };
+
+async function loadShopTabs() {
+  const bar = document.getElementById('shopTabs');
+  try {
+    shopCats = (await req('/api/shop/category/list?type=1')) || [];
+    const cur = (bar.querySelector('.on') || {}).dataset ? bar.querySelector('.on').dataset.cat : '';
+    bar.innerHTML = '<div data-cat="">全部</div>' +
+      shopCats.map(c => '<div data-cat="' + c.id + '">' + c.name + '</div>').join('');
+    const items = Array.prototype.slice.call(bar.querySelectorAll('div'));
+    items.forEach(t => {
+      t.classList.toggle('on', t.dataset.cat === (cur || ''));
+      t.onclick = () => {
+        items.forEach(x => x.classList.toggle('on', x === t));
+        loadProducts(t.dataset.cat);
+      };
+    });
+  } catch (e) { /* 拉不到就保留"全部"一个入口 */ }
+}
+
+/* ---------- 办卡（次数卡 / 时长卡） ---------- */
+// 时长卡（月/季/年）在 validDays 内不限次，接口里 totalTimes 是 0，展示成"不限次"
+const cardTimes = s => (s.type === 2 || !s.totalTimes ? '不限次' : s.totalTimes + ' 次');
+
+async function loadSetmeals() {
+  const box = document.getElementById('setmealList');
+  try {
+    const list = (await req('/api/course/setmeal/list')) || [];
+    box.innerHTML = list.map(s =>
+      '<div class="row"><div class="info"><div class="name">' + s.name +
+        (s.type === 2 ? ' <span class="tag green">不限次</span>' : '') + '</div>' +
+      '<div class="meta">' + (s.description || '') + '<br>' + cardTimes(s) + ' · ' + s.validDays + ' 天内有效</div></div>' +
+      '<div class="right"><div class="price">' + money(s.price) + '</div>' +
+      '<button class="btn primary" data-setmeal="' + s.id + '" style="margin-top:6px">购买</button></div></div>'
+    ).join('') || '<div class="empty">暂无可买的卡项</div>';
+    box.querySelectorAll('[data-setmeal]').forEach(btn => {
+      btn.onclick = () => {
+        const s = list.find(x => String(x.id) === btn.dataset.setmeal);
+        if (s) buySetmeal(s);
+      };
+    });
+  } catch (e) { box.innerHTML = '<div class="empty">卡项加载失败</div>'; }
+}
+
+// 买卡：直接从会员钱包扣款，扣完由订单服务开新卡（Seata 全局事务）
+async function buySetmeal(s) {
+  let wallet = 0;
+  try { wallet = Number((await req('/api/member/' + me.id + '/wallet')) || 0); } catch (e) { toast('读钱包余额失败'); return; }
+  if (wallet < Number(s.price)) {
+    openSheet('<h3>钱包余额不太够</h3><div class="desc">买「' + s.name + '」要 ' + money(s.price) +
+      '，你钱包里现在 ' + money(wallet) + '，还差 ' + money(Number(s.price) - wallet) +
+      '。<br>到店找店长充值，或者换一个更便宜的卡项。</div>' +
+      '<div class="actions"><button class="btn primary" onclick="closeSheet()">知道了</button></div>');
+    return;
+  }
+  confirmSheet('购买卡项',
+    '「' + s.name + '」' + money(s.price) + '，' + cardTimes(s) + ' / ' + s.validDays + ' 天。从钱包余额扣款，扣完剩 ' +
+    money(wallet - Number(s.price)) + '。',
+    '确认购买', async () => {
+      await req('/api/order/setmeal/buy?setmealId=' + s.id, { method: 'POST' });
+      toast('购买成功，新卡已开通');
+      dropCache('cards');
+      loadSetmeals(); loadMyCards(); loadHome();
+    });
+}
+
+/* 商品没有实拍图，用「低饱和色块 + 首个字」当缩略：颜色按 id 固定分配，
+   同一个商品每次进来颜色都一样，不会跳 */
+const THUMB_TONES = [
+  ['#1E2A3D', '#141B27', '#A9C6EE'],
+  ['#1B2C33', '#121F24', '#9FD0E0'],
+  ['#292638', '#1A1926', '#C0B6E0'],
+  ['#1F2E28', '#141F1B', '#A9D8BD']
+];
+function thumbStyle(id) {
+  const t = THUMB_TONES[Math.abs(Number(id) || 0) % THUMB_TONES.length];
+  return 'background:linear-gradient(140deg,' + t[0] + ',' + t[1] + ');color:' + t[2];
+}
+
+/* 课程封面：按课程名关键字配图，10 门课各用独立封面，找不到就用通用的有氧图 */
+const COURSE_COVERS = [
+  ['增肌', 'img/course-muscle.jpg'],
+  ['力量', 'img/course-muscle.jpg'],
+  ['杠铃', 'img/course-barbell.jpg'],
+  ['搏击', 'img/course-boxing.jpg'],
+  ['拳', 'img/course-boxing.jpg'],
+  ['普拉提', 'img/course-pilates.jpg'],
+  ['瑜伽', 'img/course-pilates.jpg'],
+  ['体态', 'img/course-posture.jpg'],
+  ['肩颈', 'img/course-shoulder.jpg'],
+  ['舒缓', 'img/course-shoulder.jpg'],
+  ['康复', 'img/course-rehab.jpg'],
+  ['减脂', 'img/course-hiit.jpg'],
+  ['燃脂', 'img/course-hiit.jpg'],
+  ['核心', 'img/course-core.jpg'],
+  ['有氧', 'img/course-hiit.jpg'],
+  ['臀腿', 'img/course-glutes.jpg']
+];
+function courseCover(name) {
+  const s = String(name || '');
+  for (let i = 0; i < COURSE_COVERS.length; i++) {
+    if (s.indexOf(COURSE_COVERS[i][0]) >= 0) return COURSE_COVERS[i][1];
+  }
+  return 'img/course-hiit.jpg';
+}
+
+/* 商品图：按名字关键字配，没配到的用色块兜底 */
+const PRODUCT_IMAGES = [
+  ['鸡胸', 'img/p-chicken.jpg'],
+  ['沙拉', 'img/p-chicken.jpg'],
+  ['牛肉', 'img/p-beef.jpg'],
+  ['糙米', 'img/p-beef.jpg'],
+  ['三文鱼', 'img/p-salmon.jpg'],
+  ['藜麦', 'img/p-salmon.jpg'],
+  ['蛋白粉', 'img/p-whey.jpg'],
+  ['增肌粉', 'img/p-mass.jpg'],
+  ['酪蛋白', 'img/p-casein.jpg'],
+  ['氮泵', 'img/p-preworkout.jpg'],
+  ['鱼油', 'img/p-fishoil.jpg'],
+  ['维生素', 'img/p-multivitamin.jpg'],
+  ['电解质', 'img/p-electrolyte.jpg'],
+  ['肌酸', 'img/p-creatine.jpg'],
+  ['美式', 'img/p-coffee.jpg'],
+  ['咖啡', 'img/p-coffee.jpg'],
+  ['摇摇杯', 'img/p-shaker.jpg'],
+  ['杯', 'img/p-shaker.jpg'],
+  ['助力带', 'img/p-strap.jpg'],
+  ['护', 'img/p-strap.jpg']
+];
+function productImage(name) {
+  const s = String(name || '');
+  for (let i = 0; i < PRODUCT_IMAGES.length; i++) {
+    if (s.indexOf(PRODUCT_IMAGES[i][0]) >= 0) return PRODUCT_IMAGES[i][1];
+  }
+  return '';
+}
+
+async function loadProducts(cat) {
+  try {
+    const list = await req('/api/shop/product/list' + (cat ? '?category=' + cat : ''));
+    document.getElementById('productList').innerHTML = (list || []).map(p =>
+      '<div class="row" data-detail="' + p.id + '">' +
+      '<div class="thumb" style="' + (productImage(p.name) ? 'background-image:url(' + productImage(p.name) + ')' : thumbStyle(p.id)) + '">' + (productImage(p.name) ? '' : String(p.name || '').charAt(0)) + '</div>' +
+      '<div class="info"><div class="name">' + p.name + '</div>' +
+      '<div class="meta">' + (p.description || '') + '<br>库存 ' + p.stock + ' 件</div></div>' +
+      '<div class="right"><div class="price">' + money(p.price) + '</div>' +
+      '<button class="btn" data-buy="' + p.id + '" style="margin-top:7px">选购</button></div></div>'
+    ).join('') || '<div class="empty">该分类暂无商品</div>';
+
+    document.querySelectorAll('[data-buy]').forEach(btn => {
+      // 不在列表上直接下单：先开详情，让会员看清数量再确认，避免误点生成订单
+      btn.onclick = e => {
+        e.stopPropagation();
+        const p = (list || []).find(x => String(x.id) === btn.dataset.buy);
+        if (p) showProductDetail(p);
+      };
+    });
+    // 点整行看详情（数据就用列表里的，不用再请求）
+    document.querySelectorAll('[data-detail]').forEach(row => {
+      row.onclick = () => {
+        const p = (list || []).find(x => String(x.id) === row.dataset.detail);
+        if (p) showProductDetail(p);
+      };
+    });
+  } catch (e) { document.getElementById('productList').innerHTML = '<div class="empty">加载失败</div>'; }
+}
+
+function showProductDetail(p) {
+  const stock = Number(p.stock || 0);
+  const price = Number(p.price || 0);
+  const photo = productImage(p.name);
+  openSheet(
+    (photo ? '<div class="sheet-photo" style="background-image:url(' + photo + ')"></div>' : '') +
+    '<h3>' + p.name + '</h3>' +
+    '<div class="desc">' +
+      '<b>分类：</b>' + catText(p.category) + '<br>' +
+      '<b>库存：</b>' + stock + ' 件<br>' +
+      '<b>介绍：</b>' + (p.description || '暂无描述') +
+    '</div>' +
+    '<div class="price" style="font-size:22px">' + money(price) + ' <span style="font-size:12.5px;color:var(--sub);font-family:inherit">/ 件</span></div>' +
+    (stock <= 0
+      ? '<div style="color:var(--red);font-size:12.5px;margin-bottom:12px;letter-spacing:.5px">已售罄，补货后再来</div>'
+      : '<div style="display:flex;align-items:center;gap:10px;margin:10px 0 16px">' +
+          '<span style="font-size:12px;color:var(--sub);letter-spacing:1px">数量</span>' +
+          '<button id="qMinus" style="width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#232830;font-size:18px;line-height:1;color:#F7F2E8">−</button>' +
+          '<span id="qNum" style="min-width:30px;text-align:center;font-weight:700;font-size:17px;color:#F7F2E8">1</span>' +
+          '<button id="qPlus" style="width:38px;height:38px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#232830;font-size:18px;line-height:1;color:#F7F2E8">+</button>' +
+          '<span style="font-size:11px;color:var(--faint)">最多 ' + stock + ' 件</span>' +
+        '</div>') +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">关闭</button>' +
+      (stock <= 0 ? '' : '<button class="btn primary" id="sheetBuy">立即下单 ¥' + money(price) + '</button>') +
+    '</div>');
+
+  if (stock <= 0) return;
+  let num = 1;
+  const numEl = document.getElementById('qNum');
+  const buyEl = document.getElementById('sheetBuy');
+  const refresh = () => {
+    numEl.textContent = num;
+    buyEl.textContent = '立即下单 ' + money(price * num);
+    document.getElementById('qMinus').disabled = num <= 1;
+    document.getElementById('qPlus').disabled = num >= stock;
+  };
+  document.getElementById('qMinus').onclick = () => { if (num > 1) { num--; refresh(); } };
+  document.getElementById('qPlus').onclick = () => { if (num < stock) { num++; refresh(); } };
+  refresh();
+  buyEl.onclick = () => { closeSheet(); buy(p.id, num, price * num); };
+}
+
+async function buy(productId, num, amount) {
+  const n = num || 1;
+  await req('/api/order/submit?memberId=' + me.id + '&productId=' + productId + '&num=' + n, { method: 'POST' });
+  toast('下单成功：' + n + ' 件' + (amount ? '，合计 ¥' + Number(amount).toFixed(2) : '') + '，去订单里用余额支付');
+  loadMyOrders();
+  loadProducts(document.querySelector('#shopTabs .on').dataset.cat);
+  goto('order');
+}
+
+/* ---------- 订单 ---------- */
+let orderFilter = '';
+function orderGoodsSummary(o) {
+  const items = o.items || [];
+  if (!items.length) return '';
+  const first = items[0];
+  if (items.length === 1) return first.productName + (Number(first.num) > 1 ? ' × ' + first.num : '');
+  return first.productName + ' 等 ' + items.length + ' 种商品';
+}
+function renderMyOrders() {
+  const box = document.getElementById('myOrders');
+  const list = orderFilter === '' ? myOrders : myOrders.filter(o => String(o.status) === orderFilter);
+  box.innerHTML = list.map(o => {
+    // 未支付的单不该写"钱包支付"；付过的才说清是钱包还是哪张卡
+    const payText = o.status === 0 ? '未支付'
+      : (o.cardId ? '用卡：' + cardLabel(o.cardId) : '钱包支付');
+    const goods = orderGoodsSummary(o);
+    const shortNo = '尾号 ' + String(o.orderNo || '').slice(-6);
+    return '<div class="row clickable" data-order="' + o.id + '"><div class="info"><div class="name order-goods">' + (goods || o.orderNo) + '</div>' +
+      '<div class="meta order-meta">' + (goods ? shortNo + ' · ' : '') + fmt(o.createTime) + ' · ' + payText + ' ' +
+      '<span class="tag ' + (['orange', 'green', 'gray', 'blue'][o.status] || 'gray') + '">' + (['待支付', '已支付', '已取消', '已退款'][o.status] || '未知') + '</span></div></div>' +
+      '<div class="right"><div class="price">' + money(o.totalAmount) + '</div>' +
+      (o.status === 0
+        ? '<div class="ops"><button class="btn primary" data-pay="' + o.id + '" data-amount="' + o.totalAmount + '">余额支付</button>' +
+          '<button class="btn ghost" data-cancel-order="' + o.id + '">取消</button></div>'
+        : '') +
+      '</div></div>';
+  }).join('') || '<div class="empty">' + (orderFilter === '' ? '还没有订单' : '这个状态下暂时没有订单') + '</div>';
+
+  box.querySelectorAll('[data-pay]').forEach(btn => {
+    btn.onclick = e => { e.stopPropagation(); payOrder(btn.dataset.pay, btn.dataset.amount); };
+  });
+  box.querySelectorAll('[data-cancel-order]').forEach(btn => {
+    btn.onclick = e => {
+      e.stopPropagation();
+      confirmSheet('取消订单', '取消后这单的商品库存会退回，订单不可恢复，确定吗？', '确定取消',
+        () => cancelOrder(btn.dataset.cancelOrder));
+    };
+  });
+  box.querySelectorAll('[data-order]').forEach(row => {
+    row.onclick = () => showOrderDetail(Number(row.dataset.order));
+  });
+}
+document.querySelectorAll('#orderFilters button').forEach(btn => {
+  btn.onclick = () => {
+    orderFilter = btn.dataset.ofilter || '';
+    document.querySelectorAll('#orderFilters button').forEach(x => x.classList.toggle('on', x === btn));
+    renderMyOrders();
+  };
+});
+
+async function loadMyOrders() {
+  try {
+    await refreshCardNames();
+    const list = await req('/api/order/list?memberId=' + me.id);
+    myOrders = list || [];
+    renderMyOrders();
+  } catch (e) { document.getElementById('myOrders').innerHTML = '<div class="empty">加载失败</div>'; }
+}
+
+async function refundMyOrder(orderId) {
+  await req('/api/order/' + orderId + '/refund-self', { method: 'POST' });
+  toast('退款成功，钱已回到钱包');
+  loadMyOrders(); loadHome(); loadWallet();
+}
+
+/* 订单明细：订单列表已带上 items，直接用；老数据没有就兜底请求一次 */
+async function showOrderDetail(orderId) {
+  const order = (myOrders || []).find(o => o.id === orderId);
+  openSheet('<h3>订单明细</h3><div class="desc" id="sheetItems">加载中…</div>' +
+    '<div class="actions" id="sheetOrderActions"><button class="btn primary" onclick="closeSheet()">关闭</button></div>');
+  try {
+    const items = (order && order.items && order.items.length)
+      ? order.items
+      : ((await req('/api/order/' + orderId + '/items')) || []);
+    const statusText = order ? (['待支付', '已支付', '已取消', '已退款'][order.status] || '未知') : '';
+    const head = order
+      ? '<div style="font-size:12px;color:var(--faint);margin-bottom:10px;word-break:break-all">订单号 ' + order.orderNo +
+        '<br>' + fmt(order.createTime) + ' · ' + statusText + '</div>'
+      : '';
+    document.getElementById('sheetItems').innerHTML = head + items.map(i =>
+      '<div class="row"><div class="info"><div class="name">' + i.productName + '</div>' +
+      '<div class="meta">' + money(i.price) + ' × ' + i.num + '</div></div>' +
+      '<div class="right"><div class="price">' + money(i.amount) + '</div></div></div>'
+    ).join('') + (order ? '<div style="margin-top:10px">合计 <b>' + money(order.totalAmount) + '</b></div>' : '');
+    if (order && order.status === 1) {
+      const actions = document.getElementById('sheetOrderActions');
+      actions.innerHTML = '<button class="btn ghost" onclick="closeSheet()">关闭</button>' +
+        '<button class="btn danger" id="sheetRefund">申请退款</button>';
+      document.getElementById('sheetRefund').onclick = () => {
+        closeSheet();
+        confirmSheet('申请退款', '退款会把 ' + money(order.totalAmount) + ' 退回你的钱包，商品库存同时退回，确定吗？', '确定退款',
+          () => refundMyOrder(orderId));
+      };
+    }
+  } catch (e) {
+    document.getElementById('sheetItems').textContent = '明细加载失败';
+  }
+}
+
+async function cancelOrder(orderId) {
+  await req('/api/order/' + orderId + '/cancel', { method: 'POST' });
+  toast('订单已取消，库存已退回');
+  loadMyOrders(); loadProducts(document.querySelector('#shopTabs .on').dataset.cat);
+}
+
+async function payOrder(orderId, amount) {
+  await req('/api/order/' + orderId + '/pay?memberId=' + me.id, { method: 'POST' });
+  toast('支付成功，已扣 ' + money(amount));
+  dropCache('cards');
+  loadMyOrders(); loadHome(); loadMyCards();
+}
+
+/* ---------- 我的 ---------- */
+document.getElementById('editProfile').onclick = () => {
+  openSheet('<h3>修改昵称</h3>' +
+    '<input id="pfNick" maxlength="20" placeholder="新昵称（最多 20 个字）" value="' + (me.nickname || '') + '" />' +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">取消</button>' +
+      '<button class="btn primary" id="pfOk">保存</button>' +
+    '</div>');
+  document.getElementById('pfOk').onclick = async () => {
+    const nick = document.getElementById('pfNick').value.trim();
+    if (!nick) { toast('昵称不能为空'); return; }
+    const m = await req('/api/member/' + me.id + '/profile?nickname=' + encodeURIComponent(nick), { method: 'PUT' });
+    me.nickname = m.nickname;
+    saveMe();
+    document.getElementById('mineName').textContent = me.nickname;
+    document.getElementById('topUser').textContent = me.nickname;
+    document.getElementById('homeName').textContent = me.nickname;
+    closeSheet();
+    toast('昵称已更新');
+  };
+};
+
+document.getElementById('changePwd').onclick = () => {
+  openSheet('<h3>修改密码</h3>' +
+    '<input id="pwOld" type="password" placeholder="原密码" />' +
+    '<input id="pwNew" type="password" placeholder="新密码（至少 6 位）" />' +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">取消</button>' +
+      '<button class="btn primary" id="pwOk">确认修改</button>' +
+    '</div>');
+  document.getElementById('pwOk').onclick = async () => {
+    const oldPwd = document.getElementById('pwOld').value;
+    const newPwd = document.getElementById('pwNew').value;
+    if (!oldPwd || !newPwd) { toast('原密码和新密码都要填'); return; }
+    await req('/api/member/' + me.id + '/password?oldPassword=' + encodeURIComponent(oldPwd)
+      + '&newPassword=' + encodeURIComponent(newPwd), { method: 'PUT' });
+    closeSheet();
+    toast('密码已修改，下次请用新密码登录');
+  };
+};
+
+async function loadMyCards() {
+  try {
+    const all = (await refreshCardNames()) || [];
+    const isUsable = c => c.status === 1 && (c.remainCount == null || c.remainCount < 0 || c.remainCount > 0);
+    const usable = all.filter(isUsable);
+    const history = all.filter(c => !isUsable(c));
+    const detail = c => (c.status !== 1
+      ? '到期 ' + (c.expireDate || '长期')
+      : c.remainCount != null && c.remainCount < 0
+        ? '不限次 · 到期 ' + (c.expireDate || '长期')
+        : '剩余 ' + c.remainCount + '/' + c.totalCount + ' 次 · 到期 ' + (c.expireDate || '长期'));
+    const row = (c, hist) => {
+      const state = c.status !== 1 ? '已失效' : (c.remainCount === 0 ? '已用完' : '有效');
+      return '<div class="row' + (hist ? ' is-history' : '') + '"><div class="info"><div class="name">' + c.cardName + '</div>' +
+        '<div class="meta">' + detail(c) + (hist ? ' · 卡号 #' + c.id : '') + '</div></div>' +
+        '<div class="right"><span class="tag ' + (state === '有效' ? 'green' : 'gray') + '">' + state + '</span></div></div>';
+    };
+    const summary = document.getElementById('myCardSummary');
+    if (summary) summary.textContent = usable.length ? '可用 ' + usable.length + ' 张' : '';
+    let html = '';
+    if (usable.length) {
+      html += '<div class="card-group-title">当前可用 <span>' + usable.length + ' 张</span></div>' + usable.map(c => row(c, false)).join('');
+    } else {
+      html += '<div class="empty">暂无有效会员卡，去课程页办一张</div>';
+    }
+    if (history.length) {
+      html += '<div class="card-group-title">历史卡 · 已用完 / 已失效 <span>' + history.length + ' 张</span></div>' + history.map(c => row(c, true)).join('');
+    }
+    document.getElementById('myCards').innerHTML = html;
+  } catch (e) { document.getElementById('myCards').innerHTML = '<div class="empty">加载失败</div>'; }
+}
+
+/* ---------- 钱包 ---------- */
+/* 余额是共用的一笔钱：办卡、约课、买商品都从这里扣，所以这里必须能看明细 */
+async function loadWallet() {
+  try {
+    const bal = await req('/api/member/' + me.id + '/wallet');
+    const el = document.getElementById('mineBalance');
+    if (el) el.textContent = money(bal);
+  } catch (e) { /* 忽略 */ }
+}
+
+document.getElementById('topupBtn').onclick = () => {
+  openSheet('<h3>在线充值</h3>' +
+    '<div class="desc">演示环境没有接真实支付渠道，确认后直接计入钱包余额。</div>' +
+    '<input id="topAmount" type="number" min="1" step="0.01" placeholder="充值金额（元）" />' +
+    '<div class="actions">' +
+      '<button class="btn ghost" onclick="closeSheet()">取消</button>' +
+      '<button class="btn primary" id="topOk">确认充值</button>' +
+    '</div>');
+  document.getElementById('topOk').onclick = async () => {
+    const amount = Number(document.getElementById('topAmount').value);
+    if (!(amount > 0)) { toast('充值金额要大于 0'); return; }
+    try {
+      await req('/api/member/' + me.id + '/wallet/topup?amount=' + amount, { method: 'POST' });
+      closeSheet();
+      toast('充值成功 ' + money(amount));
+      loadWallet(); loadHome();
+    } catch (e) { /* req 已提示 */ }
+  };
+};
+
+document.getElementById('walletLogBtn').onclick = async () => {
+  openSheet('<h3>钱包明细</h3><div class="desc" id="logList">加载中…</div>' +
+    '<div class="actions"><button class="btn primary" onclick="closeSheet()">关闭</button></div>');
+  const BIZ = { 1: '充值', 2: '买卡', 3: '商城消费', 4: '约课消费', 5: '商品退款', 6: '预约退款' };
+  try {
+    const logs = await req('/api/member/' + me.id + '/wallet/logs?limit=30');
+    document.getElementById('logList').innerHTML = (logs || []).map(l => {
+      const amt = Number(l.amount || 0);
+      return '<div class="row"><div class="info"><div class="name">' + (BIZ[l.bizType] || '其他') +
+        (amt < 0 ? ' <span class="tag red">-' + Math.abs(amt).toFixed(2) + '</span>'
+                 : ' <span class="tag green">+' + Math.abs(amt).toFixed(2) + '</span>') + '</div>' +
+        '<div class="meta">' + fmt(l.createTime) + ' · 余额 ' + Number(l.balanceAfter || 0).toFixed(2) +
+        (l.remark ? ' · ' + l.remark : '') + '</div></div></div>';
+    }).join('') || '<div class="empty">还没有流水</div>';
+  } catch (e) {
+    document.getElementById('logList').textContent = '明细加载失败';
+  }
+};
+
+/* ---------- 训练：选择训练计划 / 计划详情 ---------- */
+let trPlans = [];        // 推荐训练计划列表
+let trMyPlan = null;     // 当前在练的计划（详情结构，没选过为 null）
+let trActs = [];         // 动作库（按部位筛选后的结果）
+let trAllActs = null;    // 动作库全量，随心练添加动作时用
+let trActPart = '';      // 动作库当前筛选部位
+let trActive = null;     // 进行中的训练（含动作和每一组），没在训练为 null
+let trRecords = [];      // 已完成的训练记录列表
+let trStats = null;      // 复盘统计
+
+// 训练页后台拉数据专用：网关对 /api/training/** 限流 5 QPS，页面一次会并发好几个查询，
+// 撞上 429 就安静地退避重试（不弹"操作太快"），重试几次还不行才用兜底值
+async function trGet(path, fallback) {
+  for (let i = 0; i < 4; i++) {
+    try { return await req(path, { silent: true }); }
+    catch (e) {
+      const msg = String((e && e.message) || '');
+      const retriable = msg === '429' || e instanceof TypeError;   // 429 或网络抖动
+      if (!retriable) return fallback;
+      await new Promise(r => setTimeout(r, 460));
+    }
+  }
+  return fallback;
+}
+
+let trStatsTimer = null;
+// light=true：训练完成/取消后只刷新「进行中」和「记录列表」，不再重复拉计划，少发两个请求避开限流
+async function loadTraining(light) {
+  if (light) {
+    const res = await Promise.all([
+      trGet('/api/training/workout/active', null),
+      trGet('/api/training/record/list?limit=50', null)
+    ]);
+    trActive = res[0] || null;
+    if (res[1]) trRecords = res[1];
+  } else {
+    const res = await Promise.all([
+      trGet('/api/training/plan/list', trPlans || []),
+      trGet('/api/training/my-plan', trMyPlan),
+      trGet('/api/training/workout/active', trActive),
+      trGet('/api/training/record/list?limit=50', trRecords || [])
+    ]);
+    trPlans = res[0] || [];
+    trMyPlan = res[1] || null;
+    trActive = res[2] || null;
+    trRecords = res[3] || [];
+  }
+  renderTrainingHome();
+  renderTrainingPlanPane();
+  renderTrainingRecordPane();
+  // 统计接口单独晚一点再拉，避免和上面 4 个请求挤在同一秒撞上网关限流
+  clearTimeout(trStatsTimer);
+  trStatsTimer = setTimeout(loadTrainingStats, light ? 700 : 520);
+}
+
+function renderTrainingHome() {
+  const st = document.getElementById('trStatus');
+  const hero = document.getElementById('trHero');
+  if (trActive) {
+    st.className = 'tr-status on';
+    st.style.cursor = 'pointer';
+    st.innerHTML = '<i></i><span>正在训练：' + trActive.title + '（点这里继续）</span>';
+    st.onclick = () => openWorkoutOverlay(trActive);
+  } else if (trMyPlan) {
+    st.className = 'tr-status on';
+    st.style.cursor = '';
+    st.onclick = null;
+    st.innerHTML = '<i></i><span>当前计划：' + trMyPlan.title + '</span>';
+  } else {
+    st.className = 'tr-status';
+    st.style.cursor = '';
+    st.onclick = null;
+    st.innerHTML = '<i></i><span>还没有在用的计划</span>';
+  }
+
+  if (trMyPlan) {
+    const p = trMyPlan;
+    const dayText = p.todayDayNo ? ('Day ' + p.todayDayNo + (p.todayTitle ? ' · ' + p.todayTitle : '')) : '';
+    const days = p.startDate ? Math.max(1, Math.floor((Date.now() - new Date(p.startDate + 'T00:00:00').getTime()) / 86400000) + 1) : 1;
+    let btns = '';
+    if (trActive) btns += '<button class="btn" id="trResumeBtn">继续训练 · ' + trActive.title + '</button>';
+    else if (!p.todayRest) btns += '<button class="btn" id="trStartToday">开始今日训练 · Day ' + p.todayDayNo + '</button>';
+    else btns += '<button class="btn" id="trViewToday">查看整套计划</button>';
+    // 次要操作两项并排，减少首屏纵向按钮堆叠
+    if (p.todayRest && !trActive) {
+      btns += '<div class="tr-sec-row"><button class="btn ghost-dark" id="trChangePlan">更换计划</button></div>';
+    } else {
+      btns += '<div class="tr-sec-row"><button class="btn ghost-dark" id="trViewToday">查看整套计划</button>' +
+              '<button class="btn ghost-dark" id="trChangePlan">更换计划</button></div>';
+    }
+    hero.innerHTML =
+      '<div class="eyebrow">今日训练 · ' + dayText + '</div>' +
+      '<h3>' + (p.todayRest ? '今天休息，好好恢复' : (p.todayTitle || p.title)) + '</h3>' +
+      '<p>' + (p.rhythm || '') + ' · 已坚持 ' + days + ' 天</p>' + btns;
+    document.getElementById('trViewToday').onclick = () => openPlanDetail(p.id);
+    document.getElementById('trChangePlan').onclick = openSelectPlanSheet;
+    const rb = document.getElementById('trResumeBtn');
+    if (rb) rb.onclick = () => openWorkoutOverlay(trActive);
+    const sb = document.getElementById('trStartToday');
+    if (sb) sb.onclick = () => startWorkout(p.id, p.todayDayNo);
+  } else {
+    let btns = '';
+    if (trActive) btns += '<button class="btn" id="trResumeBtn">继续训练 · ' + trActive.title + '</button>';
+    btns += '<button class="btn' + (trActive ? ' ghost-dark' : '') + '" id="trPickPlan">选择计划并开始</button>';
+    hero.innerHTML =
+      '<div class="eyebrow">今日训练</div>' +
+      '<h3>先选择一个训练计划</h3>' +
+      '<p>点上方计划卡，选择后开始训练；也可以点下面的「随心练」直接开练。</p>' + btns;
+    document.getElementById('trPickPlan').onclick = openSelectPlanSheet;
+    const rb = document.getElementById('trResumeBtn');
+    if (rb) rb.onclick = () => openWorkoutOverlay(trActive);
+  }
+}
+
+function renderTrainingPlanPane() {
+  const box = document.getElementById('trPane-plan');
+  const list = trPlans || [];
+  box.innerHTML = list.map(p => {
+    const meta = '约 ' + p.durationMin + ' 分钟 · ' + p.actionCount + ' 个动作 · ' + p.dayCount + ' 个训练日';
+    return '<div class="tr-plan-item" data-plan="' + p.id + '">' +
+      '<div><b>' + p.title + (p.selected ? ' <span class="tag green">进行中</span>' : '') + '</b><em>' + meta + '</em></div>' +
+      '<span class="go">›</span></div>';
+  }).join('') || '<div class="empty">暂无训练计划</div>';
+  box.querySelectorAll('[data-plan]').forEach(el => {
+    el.onclick = () => openPlanDetail(el.dataset.plan);
+  });
+}
+
+/* 选择训练计划底部弹层 */
+function openSelectPlanSheet() {
+  openSheet(
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+      '<div style="font-size:20px;font-weight:800;color:var(--ink)">选择训练计划</div>' +
+      '<button class="btn ghost" style="height:32px;padding:0 12px" onclick="closeSheet()">✕</button>' +
+    '</div>' +
+    '<div style="font-size:12.5px;color:var(--sub);margin:4px 0 16px">选择后进入计划详情，确认安排后再开始</div>' +
+    '<div style="font-size:12.5px;color:var(--sub);margin-bottom:8px">推荐计划</div>' +
+    ((trPlans || []).map(p =>
+      '<div class="tr-plan-item" data-sheet-plan="' + p.id + '">' +
+        '<div><b>' + p.title + (p.selected ? ' <span class="tag green">进行中</span>' : '') + '</b>' +
+        '<em>约 ' + p.durationMin + ' 分钟</em></div><span class="go">›</span></div>'
+    ).join('') || '<div class="empty">暂无训练计划</div>') +
+    (trMyPlan ? '<div class="tr-plan-item" data-quit-plan="1" style="margin-top:12px">' +
+      '<div><b style="color:var(--sub)">暂不跟计划</b><em>退出当前计划，之后只用随心练，随时可以重新选</em></div><span class="go">›</span></div>' : '')
+  );
+  document.querySelectorAll('[data-sheet-plan]').forEach(el => {
+    el.onclick = () => { const id = el.dataset.sheetPlan; closeSheet(); openPlanDetail(id); };
+  });
+  const quitEl = document.querySelector('[data-quit-plan]');
+  if (quitEl) quitEl.onclick = () => {
+    closeSheet();
+    confirmSheet('退出当前计划', '退出后首页不再显示今日训练，已有的训练记录不受影响。', '退出计划', async () => {
+      try {
+        await req('/api/training/my-plan', { method: 'DELETE' });
+        toast('已退出当前计划，之后可以随时重新选');
+        await loadTraining();
+      } catch (e) { /* req 已提示 */ }
+    });
+  };
+}
+
+async function openPlanDetail(planId) {
+  let d;
+  try { d = await req('/api/training/plan/' + planId); } catch (e) { return; }
+  trOverlayMode = 'plan';
+  trDetailPlan = d;
+  trOverlayBack = null;
+  renderPlanDetail(d);
+}
+
+function renderPlanDetail(d) {
+  const days = d.days || [];
+  const totalDays = Math.max.apply(null, days.map(x => x.dayNo || 1).concat([1]));
+  const dots = [];
+  for (let i = 1; i <= totalDays; i++) {
+    const day = days.find(x => x.dayNo === i);
+    dots.push('<i class="' + (day && day.rest ? 'rest' : '') + '"></i>');
+  }
+  let html =
+    '<div class="tr-card">' +
+      '<h2>' + d.title + '</h2>' +
+      '<div class="tr-chips">' + (d.tags || []).map(t => '<span class="tr-chip">' + t + '</span>').join('') + '</div>' +
+      '<div class="tr-rhythm"><span>训练节奏<b>' + (d.rhythm || '-') + '</b></span><span class="tr-dots">' + dots.join('') + '</span></div>' +
+      '<div class="tr-help"><span>RM 是什么？</span><span>呼吸节奏</span></div>' +
+    '</div>' +
+    '<div class="tr-sub"><b>训练安排</b><em>' + d.actionCount + ' 个动作 · ' + d.dayCount + ' 个训练日</em></div>';
+
+  html += days.map(day => {
+    if (day.rest) {
+      return '<div class="tr-rest"><i></i><span><b>休息日 · Day ' + day.dayNo + '</b> 不安排训练</span></div>';
+    }
+    const acts = day.actions || [];
+    // 后端对当前在练的计划会直接带上 todayDayNo；老接口/兜底再取一次 my-plan 里的
+    const todayNo = d.todayDayNo != null ? d.todayDayNo : (trMyPlan && trMyPlan.id === d.id ? trMyPlan.todayDayNo : null);
+    const isToday = !!d.selected && todayNo === day.dayNo;
+    let inner = '<div class="tr-day-head"><b>Day ' + day.dayNo + '</b>' +
+      '<span class="pill">' + day.title + '</span>' +
+      (isToday ? '<span class="pill tr-pill-today">今天</span>' : '') +
+      '<em>' + acts.length + ' 个动作</em></div>';
+    // 选了这套计划后，每个训练日都能直接开练（今天会标出来）
+    if (d.selected) {
+      inner += '<button class="tr-day-start" data-startday="' + day.dayNo + '">▶ ' + (isToday ? '开始今日训练' : '开始这天的训练') + '</button>';
+    }
+    if ((day.warmups || []).length) {
+      inner += '<div class="tr-warm"><h4>热身<span>' + day.warmups.length + ' 个动作</span></h4>' +
+        day.warmups.map((w, i) => '<p><span style="color:var(--ink-2)">' + (i + 1) + '. ' + w.name + '</span><span>' + w.setsText + '</span></p>').join('') +
+        '</div>';
+    }
+    // 相邻 groupType=1 的动作归为一个巨型组
+    let i = 0;
+    while (i < acts.length) {
+      if (Number(acts[i].groupType) === 1) {
+        let j = i;
+        while (j < acts.length && Number(acts[j].groupType) === 1) j++;
+        inner += '<div class="tr-giant"><div class="gt"><b>巨型组</b>' + (j - i) + ' 个动作 · 组内无间歇</div>' +
+          acts.slice(i, j).map((a, k) => itemHtml(a, k + 1)).join('') + '</div>';
+        i = j;
+      } else {
+        inner += itemHtml(acts[i], i + 1);
+        i++;
+      }
+    }
+    return '<div class="tr-day">' + inner + '</div>';
+  }).join('');
+
+  const foot = d.selected
+    ? '<button class="btn primary" id="trPlanBack">当前计划 · 已选择，返回训练页</button>'
+    : '<button class="btn primary" id="trSelectBtn">选择此计划并开始</button>';
+  showOverlayEl('计划详情', html, foot);
+  if (d.selected) {
+    document.getElementById('trPlanBack').onclick = closeOverlay;
+  } else {
+    document.getElementById('trSelectBtn').onclick = () => selectPlan(d.id);
+  }
+}
+
+/* 单个动作卡片：每组次数不同 -> 逐组 chips；相同 -> "N 组 · X RM" */
+function itemHtml(a, no) {
+  const sets = a.sets || [];
+  const same = sets.length > 0 && sets.every(x => x === sets[0]);
+  let body = '<div class="top"><div class="nm">' + a.name + '</div>' +
+    '<div class="rt">' + a.setsCount + ' 组 ›<small>组歇 ' + a.restSec + 's</small></div></div>';
+  if (a.rm) {
+    body += '<div class="rm">' + a.setsCount + ' 组 · ' + a.rm + ' RM</div>';
+  } else if (same) {
+    body += '<div class="rm">' + a.setsCount + ' 组 · ' + sets[0] + ' RM</div>';
+  } else {
+    body += '<div class="sets">' + sets.map((n, idx) => '<span><b>' + (idx + 1) + '</b>' + n + 'RM</span>').join('') + '</div>';
+  }
+  if (a.tip) body += '<div class="tip">' + a.tip + '</div>';
+  return '<div class="tr-item"><span class="no">' + no + '</span><div class="body">' + body + '</div></div>';
+}
+
+async function selectPlan(planId) {
+  try {
+    trMyPlan = await req('/api/training/plan/' + planId + '/select', { method: 'POST' });
+    toast('已选择计划：' + trMyPlan.title);
+    closeOverlay();
+    await loadTraining();
+  } catch (e) { /* req 已提示 */ }
+}
+
+async function loadTrainingActions() {
+  const box = document.getElementById('trPane-action');
+  try {
+    trActs = (await trGet('/api/training/action/list' + (trActPart ? '?part=' + encodeURIComponent(trActPart) : ''), null));
+    if (!trActs) { box.innerHTML = '<div class="empty">加载失败，点一下重试</div>'; return; }
+  } catch (e) { box.innerHTML = '<div class="empty">加载失败</div>'; return; }
+  const parts = ['', '胸', '背', '腿', '肩', '手臂', '核心'];
+  box.innerHTML =
+    '<div class="tabs">' + parts.map(p => '<div class="' + (trActPart === p ? 'on' : '') + '" data-part="' + p + '">' + (p || '全部') + '</div>').join('') + '</div>' +
+    '<div class="card">' + (trActs.map(a =>
+      '<div class="tr-act"><div><b>' + a.name + '</b><em>' + (a.intro || '') + '</em></div>' +
+      '<span class="tag gray">' + a.part + ' · ' + (a.equipment || '-') + '</span></div>'
+    ).join('') || '<div class="empty">该部位暂无动作</div>') + '</div>';
+  box.querySelectorAll('[data-part]').forEach(el => {
+    el.onclick = () => { trActPart = el.dataset.part; loadTrainingActions(); };
+  });
+}
+
+/* ---------- 训练覆盖层（计划详情 / 训练中 / 训练记录 / 训练日历 共用 #trDetail） ---------- */
+let trOverlayMode = null;   // plan / workout / record / calendar
+let trOverlayBack = null;   // 覆盖层里再打开一层时的"返回"回调（比如从日历点进记录，返回日历）
+let trWorkout = null;       // 训练中：当前这次训练的完整数据（含 actions 和每一组）
+let trWorkoutTimer = null;
+let trDetailPlan = null;    // 计划详情当前展示的计划
+let trSaveChain = Promise.resolve();
+
+function fmtNum(v) {
+  const n = Number(v || 0);
+  return n.toLocaleString('en-US', { maximumFractionDigits: 1 });
+}
+function trimNum(v) {
+  return String(Math.round(Number(v || 0) * 10) / 10);
+}
+function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+function hhmm(t) { return t ? String(t).slice(11, 16) : '--:--'; }
+function weekCn(dateStr) {
+  const d = new Date(dateStr + 'T00:00:00');
+  return ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()] || '';
+}
+function mdCn(dateStr) {
+  const p = String(dateStr || '').split('-');
+  return p.length === 3 ? (Number(p[1]) + '月' + Number(p[2]) + '日') : (dateStr || '');
+}
+
+function showOverlayEl(title, bodyHtml, footHtml) {
+  document.getElementById('trDetailTitle').textContent = title;
+  document.getElementById('trDetailBody').innerHTML = bodyHtml || '';
+  document.getElementById('trDetailFoot').innerHTML = footHtml || '';
+  document.querySelector('#trDetail .tr-detail-inner').classList.toggle('no-foot', !footHtml);
+  const ov = document.getElementById('trDetail');
+  ov.classList.remove('hidden');
+  ov.scrollTop = 0;
+}
+
+function closeOverlay() {
+  document.getElementById('trDetail').classList.add('hidden');
+  trOverlayMode = null;
+  trOverlayBack = null;
+  trDetailPlan = null;
+  if (trWorkoutTimer) { clearInterval(trWorkoutTimer); trWorkoutTimer = null; }
+}
+
+function overlayBack() {
+  if (trOverlayBack) { const f = trOverlayBack; trOverlayBack = null; f(); return; }
+  if (trOverlayMode === 'workout') {
+    // 训练还没结束就返回：先关掉覆盖层，等排队的重量/次数保存落库后再刷新训练页，
+    // 否则 loadTraining 会读到保存前的旧数据，再进来时输入框看起来是空的
+    closeOverlay();
+    trSaveChain.then(() => loadTraining(true));
+    return;
+  }
+  closeOverlay();
+}
+
+/* ---------- 随心练 / 计划训练：开始、记组、完成 ---------- */
+function findWorkoutSet(setId) {
+  if (!trWorkout) return null;
+  for (const a of (trWorkout.actions || [])) {
+    for (const s of (a.sets || [])) { if (String(s.id) === String(setId)) return s; }
+  }
+  return null;
+}
+
+async function startWorkout(planId, dayNo) {
+  let url = '/api/training/workout/start';
+  if (planId) url += '?planId=' + planId + '&dayNo=' + dayNo;
+  try {
+    const w = await req(url, { method: 'POST' });
+    trActive = w;
+    openWorkoutOverlay(w);
+  } catch (e) { /* req 已提示（比如还有一场进行中的训练） */ }
+}
+
+function openWorkoutOverlay(w) {
+  trWorkout = w;
+  trActive = w;
+  trOverlayBack = null;
+  renderWorkout();
+  if (trWorkoutTimer) clearInterval(trWorkoutTimer);
+  trWorkoutTimer = setInterval(updateWorkoutTimer, 1000);
+}
+
+function renderWorkout() {
+  const w = trWorkout;
+  const acts = w.actions || [];
+  let html =
+    '<div class="tr-card tr-wk-side">' +
+      '<div class="eyebrow">' + (w.planId ? ('计划训练 · ' + (w.planTitle || '') + ' · Day ' + (w.dayNo || '')) : '随心练 · 不设计划，随练随记') + '</div>' +
+      '<h2>' + w.title + '</h2>' +
+      '<div class="tr-wk-meta"><span>已练 <b id="trWkTimer">00:00</b></span><span>完成 <b id="trWkSets">0</b> 组</span><span>容量 <b id="trWkVol">0</b> kg</span></div>' +
+    '</div>';
+  if (!acts.length) {
+    html += '<div class="tr-pane-empty">还没有动作<br>点下面的「添加动作」，从动作库里挑一个开始</div>';
+  } else {
+    html += acts.map(a => {
+      const rows = (a.sets || []).map(s =>
+        '<div class="tr-wk-set">' +
+          '<i>' + s.setNo + '</i>' +
+          '<input type="number" inputmode="decimal" min="0" step="0.5" data-w="' + s.id + '" value="' + (Number(s.weight) > 0 ? trimNum(s.weight) : '') + '" placeholder="' + (a.equipment === '自重' ? '自重' : 'kg') + '">' +
+          '<input type="number" inputmode="numeric" min="0" step="1" data-r="' + s.id + '" value="' + (Number(s.reps) > 0 ? s.reps : '') + '" placeholder="' + (s.targetReps ? '目标 ' + s.targetReps : '次数') + '">' +
+          '<button class="tr-wk-x" data-delset="' + s.id + '">×</button>' +
+        '</div>').join('');
+      return '<div class="tr-wk-act">' +
+        '<div class="tr-wk-act-head">' +
+          '<div><b>' + a.actionName + '</b>' + (a.part ? ' <span class="tag gray">' + a.part + '</span>' : '') + '</div>' +
+          '<button class="tr-wk-del" data-delact="' + a.actionId + '" data-delname="' + a.actionName + '">移除</button>' +
+        '</div>' +
+        '<div class="tr-wk-set tr-wk-set-head"><i>组</i><span>重量 kg</span><span>次数</span><span></span></div>' +
+        rows +
+        '<button class="tr-wk-addset" data-addset="' + a.actionId + '">＋ 加一组</button>' +
+      '</div>';
+    }).join('');
+  }
+  html += '<button class="btn ghost tr-wk-addbtn" id="trWkAddAction">＋ 添加动作</button>';
+  const foot =
+    '<div class="tr-wk-tip" id="trWkTip">填上至少一组的次数，才能完成训练</div>' +
+    '<button class="btn primary" id="trWkFinish">完成训练</button>' +
+    '<button class="btn ghost tr-wk-cancel" id="trWkCancel">取消本次训练</button>';
+  trOverlayMode = 'workout';
+  showOverlayEl('训练中', html, foot);
+  document.getElementById('trWkAddAction').onclick = openPickActionSheet;
+  document.getElementById('trWkFinish').onclick = finishWorkout;
+  document.getElementById('trWkCancel').onclick = cancelWorkout;
+  refreshWorkoutSummary();
+}
+
+function refreshWorkoutSummary() {
+  if (!trWorkout) return;
+  let sets = 0, vol = 0;
+  (trWorkout.actions || []).forEach(a => (a.sets || []).forEach(s => {
+    const r = Number(s.reps) || 0;
+    if (r > 0) { sets++; vol += (Number(s.weight) || 0) * r; }
+  }));
+  const es = document.getElementById('trWkSets');
+  const ev = document.getElementById('trWkVol');
+  if (es) es.textContent = sets;
+  if (ev) ev.textContent = fmtNum(vol);
+  // 一组都没填时「完成训练」置灰并给出提示，不用点了才报错
+  const fb = document.getElementById('trWkFinish');
+  const ft = document.getElementById('trWkTip');
+  if (fb) { fb.disabled = sets === 0; fb.classList.toggle('disabled', sets === 0); }
+  if (ft) ft.style.display = sets === 0 ? '' : 'none';
+  updateWorkoutTimer();
+}
+
+function updateWorkoutTimer() {
+  const el = document.getElementById('trWkTimer');
+  if (!el || !trWorkout || !trWorkout.startTime) return;
+  const sec = Math.max(0, Math.floor((Date.now() - new Date(trWorkout.startTime).getTime()) / 1000));
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
+  el.textContent = (h > 0 ? h + ':' : '') + pad2(m) + ':' + pad2(s);
+}
+
+// 组数据改动按 230ms 间隔串行保存：一来保证顺序，二来避免连续输入撞上网关 5 QPS 限流
+function trQueue(fn) {
+  trSaveChain = trSaveChain.then(() => new Promise(r => setTimeout(r, 230))).then(fn).catch(() => {});
+  return trSaveChain;
+}
+
+let trBusy = false;         // 加组/删组/加动作这类请求一次只发一个，防止连点重复加
+
+async function addWorkoutSet(actionId) {
+  if (trBusy || !trWorkout) return;
+  trBusy = true;
+  try {
+    await trSaveChain;   // 等正在保存的重量/次数先落库，再用服务端最新数据重绘
+    const w = await req('/api/training/workout/' + trWorkout.id + '/action/' + actionId + '/set', { method: 'POST' });
+    trWorkout = w; trActive = w;
+    renderWorkout();
+  } catch (e) { /* req 已提示 */ } finally { trBusy = false; }
+}
+
+async function removeWorkoutSet(setId) {
+  if (trBusy || !trWorkout) return;
+  trBusy = true;
+  try {
+    await trSaveChain;
+    const w = await req('/api/training/workout/set/' + setId, { method: 'DELETE' });
+    trWorkout = w; trActive = w;
+    renderWorkout();
+  } catch (e) { /* req 已提示 */ } finally { trBusy = false; }
+}
+
+function removeWorkoutAction(actionId, name) {
+  confirmSheet('移除动作', '把「' + name + '」从这次训练里移除？它的组记录也会一起删掉。', '移除', async () => {
+    if (trBusy || !trWorkout) return;
+    trBusy = true;
+    try {
+      await trSaveChain;
+      const w = await req('/api/training/workout/' + trWorkout.id + '/action/' + actionId, { method: 'DELETE' });
+      trWorkout = w; trActive = w;
+      renderWorkout();
+    } catch (e) { /* req 已提示 */ } finally { trBusy = false; }
+  });
+}
+
+async function addWorkoutAction(actionId) {
+  if (trBusy || !trWorkout) return;
+  closeSheet();
+  trBusy = true;
+  try {
+    await trSaveChain;
+    const w = await req('/api/training/workout/' + trWorkout.id + '/action?actionId=' + actionId, { method: 'POST' });
+    trWorkout = w; trActive = w;
+    renderWorkout();
+  } catch (e) { /* req 已提示 */ } finally { trBusy = false; }
+}
+
+/* 添加动作底部弹层：搜索 + 部位筛选 + 动作库列表
+   只在打开时铺一次外壳，输入搜索词/切部位只重绘下面的列表，搜索框不会失焦 */
+async function openPickActionSheet() {
+  if (!trAllActs) {
+    trAllActs = await trGet('/api/training/action/list', null);
+    if (!trAllActs) { toast('动作库加载失败，稍后再试'); return; }
+  }
+  let part = '', kw = '';
+  const parts = ['', '胸', '背', '腿', '肩', '手臂', '核心'];
+  openSheet(
+    '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">' +
+      '<div style="font-size:20px;font-weight:800;color:var(--ink)">添加动作</div>' +
+      '<button class="btn ghost" style="height:32px;padding:0 12px" onclick="closeSheet()">✕</button>' +
+    '</div>' +
+    '<div style="font-size:12.5px;color:var(--sub);margin:4px 0 0">从动作库里挑一个，点一下就加进这次训练</div>' +
+    '<input id="trPickSearch" class="tr-pick-search" type="search" placeholder="搜索动作名 / 部位 / 器材，如 深蹲、哑铃">' +
+    '<div class="tabs tr-pick-tabs" id="trPickTabs">' + parts.map(p => '<div class="' + (part === p ? 'on' : '') + '" data-pickpart="' + p + '">' + (p || '全部') + '</div>').join('') + '</div>' +
+    '<div id="trPickList"></div>'
+  );
+  const listBox = document.getElementById('trPickList');
+  const drawList = () => {
+    const key = kw.trim().toLowerCase();
+    const list = trAllActs.filter(a =>
+      (!part || a.part === part) &&
+      (!key || (a.name || '').toLowerCase().indexOf(key) >= 0 ||
+        (a.part || '').toLowerCase().indexOf(key) >= 0 || (a.equipment || '').toLowerCase().indexOf(key) >= 0));
+    listBox.innerHTML = list.map(a =>
+      '<div class="tr-pick" data-pickact="' + a.id + '"><div><b>' + a.name + '</b><em>' + (a.part || '') + ' · ' + (a.equipment || '-') + '</em></div><span class="go">＋</span></div>'
+    ).join('') || '<div class="empty">' + (key ? '没有找到匹配「' + key + '」的动作' : '该部位暂无动作') + '</div>';
+    listBox.querySelectorAll('[data-pickact]').forEach(el => {
+      el.onclick = () => addWorkoutAction(el.dataset.pickact);
+    });
+  };
+  const tabsBox = document.getElementById('trPickTabs');
+  tabsBox.querySelectorAll('[data-pickpart]').forEach(el => {
+    el.onclick = () => {
+      part = el.dataset.pickpart;
+      tabsBox.querySelectorAll('[data-pickpart]').forEach(x => x.classList.toggle('on', x === el));
+      drawList();
+    };
+  });
+  document.getElementById('trPickSearch').addEventListener('input', e => { kw = e.target.value || ''; drawList(); });
+  drawList();
+}
+
+async function finishWorkout() {
+  if (!trWorkout || trBusy) return;
+  await trSaveChain;   // 先把还没落库的组数据存完，再让后端汇总
+  try {
+    const rec = await req('/api/training/workout/' + trWorkout.id + '/finish', { method: 'POST' });
+    trActive = null; trWorkout = null;
+    closeOverlay();
+    toast('训练完成：' + rec.totalSets + ' 组 · 容量 ' + fmtNum(rec.totalVolume) + ' kg');
+    await loadTraining(true);
+  } catch (e) { /* req 已提示（比如一组都没填） */ }
+}
+
+function cancelWorkout() {
+  if (!trWorkout) return;
+  confirmSheet('取消本次训练', '这次训练还没完成，取消后已填的组记录会一起删掉。', '取消训练', async () => {
+    try {
+      await req('/api/training/workout/' + trWorkout.id, { method: 'DELETE' });
+      trActive = null; trWorkout = null;
+      closeOverlay();
+      toast('已取消本次训练');
+      await loadTraining(true);
+    } catch (e) { /* req 已提示 */ }
+  });
+}
+
+/* ---------- 训练记录列表 / 单次详情 ---------- */
+function recRowHtml(r) {
+  const sub = (r.planId ? ((r.planTitle || '训练计划') + ' · Day ' + r.dayNo) : '随心练') + ' · ' + (r.actionCount || 0) + ' 个动作 · ' + (r.durationMin || 0) + ' 分钟';
+  return '<div class="tr-rec" data-rec="' + r.id + '">' +
+    '<div class="tr-rec-date"><b>' + String(r.trainDate || '').slice(5).replace('-', '/') + '</b><em>' + weekCn(r.trainDate) + ' ' + hhmm(r.startTime) + '</em></div>' +
+    '<div class="tr-rec-main"><b>' + r.title + '</b><em>' + sub + '</em></div>' +
+    '<div class="tr-rec-stat"><b>' + fmtNum(r.totalVolume) + '</b><em>kg · ' + (r.totalSets || 0) + ' 组</em></div>' +
+  '</div>';
+}
+
+async function refreshRecordList() {
+  const list = await trGet('/api/training/record/list?limit=50', null);
+  if (list) { trRecords = list; renderTrainingRecordPane(); }
+}
+
+function renderTrainingRecordPane() {
+  const box = document.getElementById('trPane-record');
+  const list = trRecords || [];
+  if (!list.length) {
+    box.innerHTML = '<div class="tr-pane-empty">还没有训练记录<br>开始一次计划训练或随心练，完成后就会记在这里</div>';
+    return;
+  }
+  box.innerHTML = list.map(recRowHtml).join('');
+  box.querySelectorAll('[data-rec]').forEach(el => {
+    el.onclick = () => openRecordDetail(el.dataset.rec, null);
+  });
+}
+
+function statCell(v, unit, label) {
+  return '<div><b>' + v + '</b><small>' + unit + '</small><em>' + label + '</em></div>';
+}
+
+function recordDetailHtml(r) {
+  const acts = r.actions || [];
+  // 计划训练会按计划把所有动作都预填进来，只练了的（有填次数的组）才展示，没练的只报个数
+  const done = acts.map(a => ({ a, rows: (a.sets || []).filter(s => Number(s.reps) > 0) })).filter(x => x.rows.length > 0);
+  const skipped = acts.length - done.length;
+  let html = '<div class="tr-card">' +
+    '<h2>' + r.title + '</h2>' +
+    '<div class="tr-chips">' +
+      (r.planId ? '<span class="tr-chip">' + (r.planTitle || '训练计划') + (r.dayNo ? ' · Day ' + r.dayNo : '') + '</span>' : '<span class="tr-chip">随心练</span>') +
+      '<span class="tr-chip">' + mdCn(r.trainDate) + ' ' + weekCn(r.trainDate) + ' ' + hhmm(r.startTime) + '–' + hhmm(r.endTime) + '</span>' +
+    '</div>' +
+    '<div class="tr-stat4">' +
+      statCell(r.durationMin || 0, '分钟', '时长') +
+      statCell(r.totalSets || 0, '组', '完成组数') +
+      statCell(r.totalReps || 0, '次', '总次数') +
+      statCell(fmtNum(r.totalVolume), 'kg', '总容量') +
+    '</div>' +
+  '</div>' +
+  '<div class="tr-sub"><b>动作明细</b><em>' + done.length + ' 个动作' + (skipped > 0 ? ' · 未练 ' + skipped + ' 个' : '') + '</em></div>';
+  if (!done.length) {
+    html += '<div class="tr-pane-empty">这次训练没有记录到完成的组</div>';
+  }
+  html += done.map(({ a, rows }, i) => {
+    const vol = rows.reduce((x, s) => x + Number(s.weight || 0) * Number(s.reps || 0), 0);
+    return '<div class="tr-day">' +
+      '<div class="tr-item" style="padding-top:2px">' +
+        '<span class="no">' + (i + 1) + '</span>' +
+        '<div class="body">' +
+          '<div class="top"><div class="nm">' + a.actionName + (a.part ? ' <span class="tag gray">' + a.part + '</span>' : '') + '</div>' +
+            '<div class="rt">' + rows.length + ' 组<small>' + fmtNum(vol) + ' kg</small></div></div>' +
+          '<div class="sets">' + rows.map(s => '<span><b>' + s.setNo + '</b>' + (Number(s.weight) > 0 ? trimNum(s.weight) + ' kg × ' : '自重 × ') + s.reps + '</span>').join('') + '</div>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+  return html;
+}
+
+async function openRecordDetail(id, back) {
+  let r;
+  try { r = await req('/api/training/record/' + id); } catch (e) { return; }
+  trOverlayMode = 'record';
+  trOverlayBack = back || null;
+  showOverlayEl('训练记录', recordDetailHtml(r), '');
+}
+
+/* ---------- 训练日历 ---------- */
+let trCalY = 0, trCalM = 0, trCalRecords = [], trCalSel = '';
+
+function openCalendar() {
+  const now = new Date();
+  trCalY = now.getFullYear();
+  trCalM = now.getMonth() + 1;
+  trCalSel = ymd(now);
+  trCalRecords = [];
+  loadCalendar();
+}
+
+async function loadCalendar() {
+  const data = await trGet('/api/training/calendar?year=' + trCalY + '&month=' + trCalM, null);
+  if (!data) { toast('日历加载失败，稍后再试'); return; }
+  trCalRecords = data;
+  // 选中的日期不在当前月时：本月默认停今天，其他月份默认停在最后一次训练那天
+  const prefix = trCalY + '-' + pad2(trCalM) + '-';
+  if (!trCalSel || trCalSel.indexOf(prefix) !== 0) trCalSel = '';
+  const n = new Date();
+  if (!trCalSel && trCalY === n.getFullYear() && trCalM === n.getMonth() + 1) trCalSel = ymd(n);
+  if (!trCalSel && trCalRecords.length) trCalSel = trCalRecords[trCalRecords.length - 1].trainDate;
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const ov = document.getElementById('trDetail');
+  const keepScroll = trOverlayMode === 'calendar' ? ov.scrollTop : 0;   // 切日期时保持滚动位置，不跳回顶部
+  const first = new Date(trCalY, trCalM - 1, 1);
+  const offset = (first.getDay() + 6) % 7;             // 周一作为第一列
+  const dim = new Date(trCalY, trCalM, 0).getDate();   // 这个月多少天
+  const todayKey = ymd(new Date());
+  const byDay = {};
+  trCalRecords.forEach(r => { (byDay[r.trainDate] = byDay[r.trainDate] || []).push(r); });
+
+  let cells = '';
+  for (let i = 0; i < offset; i++) cells += '<div class="tr-cal-cell empty"></div>';
+  for (let d = 1; d <= dim; d++) {
+    const key = trCalY + '-' + pad2(trCalM) + '-' + pad2(d);
+    const recs = byDay[key] || [];
+    const cls = ['tr-cal-cell'];
+    if (recs.length) cls.push('has');
+    if (key === todayKey) cls.push('today');
+    if (key === trCalSel) cls.push('sel');
+    cells += '<div class="' + cls.join(' ') + '" data-cald="' + key + '"><b>' + d + '</b><em>' + (recs.length ? (recs.length > 1 ? recs.length + '次' : '练') : '') + '</em></div>';
+  }
+
+  const cnt = trCalRecords.length;
+  const sets = trCalRecords.reduce((x, r) => x + (r.totalSets || 0), 0);
+  const vol = trCalRecords.reduce((x, r) => x + (Number(r.totalVolume) || 0), 0);
+  let html =
+    '<div class="tr-card">' +
+      '<div class="tr-cal-head">' +
+        '<button data-calnav="-1">‹</button>' +
+        '<b>' + trCalY + '年' + trCalM + '月</b>' +
+        '<button data-calnav="1">›</button>' +
+      '</div>' +
+      '<div class="tr-cal-sum">本月 <b>' + cnt + '</b> 次训练 · <b>' + sets + '</b> 组 · 容量 <b>' + fmtNum(vol) + '</b> kg</div>' +
+      '<div class="tr-cal-week"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>' +
+      '<div class="tr-cal-grid">' + cells + '</div>' +
+    '</div>';
+
+  const dayRecs = trCalSel ? (byDay[trCalSel] || []) : [];
+  html += '<div class="tr-cal-dayhead"><b>' + (trCalSel ? (mdCn(trCalSel) + ' · ' + weekCn(trCalSel)) : '选择日期') + '</b>' +
+    '<em>' + (dayRecs.length ? dayRecs.length + ' 次训练' : '没有训练') + '</em></div>';
+  html += dayRecs.length
+    ? dayRecs.map(recRowHtml).join('')
+    : '<div class="tr-pane-empty">' + (trCalSel ? '这天没有训练记录' : '点日历上的日期查看当天训练') + '</div>';
+
+  trOverlayMode = 'calendar';
+  trOverlayBack = null;
+  showOverlayEl('训练日历', html, '');
+  if (keepScroll > 0) ov.scrollTop = keepScroll;
+}
+
+/* ---------- 复盘统计 ---------- */
+let trStatsLoading = false;
+async function loadTrainingStats() {
+  if (trStatsLoading) return;
+  trStatsLoading = true;
+  try {
+    const data = await trGet('/api/training/stats', null);
+    if (data) trStats = data;
+  } finally { trStatsLoading = false; }
+  renderStatsPane();
+}
+
+function renderStatsPane() {
+  const box = document.getElementById('trPane-review');
+  const s = trStats;
+  if (!s) { box.innerHTML = '<div class="tr-pane-empty">加载中…</div>'; return; }
+  if (!s.totalCount) {
+    box.innerHTML = '<div class="tr-pane-empty">暂无可复盘的训练<br>完成一次训练后，这里会汇总你的训练量和常用动作</div>';
+    return;
+  }
+  const week = s.week || [];
+  const maxVol = Math.max.apply(null, week.map(d => Number(d.volume) || 0).concat([1]));
+  const todayKey = ymd(new Date());
+  const bars = week.map(d => {
+    const v = Number(d.volume) || 0;
+    const h = Math.round(v / maxVol * 100);
+    const dt = new Date(d.date + 'T00:00:00');
+    const lab = d.date === todayKey ? '今天' : (dt.getMonth() + 1) + '/' + dt.getDate();
+    return '<div class="tr-bar' + (d.count ? ' has' : '') + '">' +
+      '<span class="tr-bar-v">' + (d.count ? fmtNum(v) : '') + '</span>' +
+      '<div class="tr-bar-track"><div class="tr-bar-fill" style="height:' + (d.count ? Math.max(h, 8) : 0) + '%"></div></div>' +
+      '<em>' + lab + '</em></div>';
+  }).join('');
+  const tops = (s.topActions || []).map((a, i) => {
+    const selfW = !(Number(a.maxWeight) > 0);        // 自重动作最大重量为 0，不显示"最大重量 0 kg"
+    const volTxt = Number(a.volume) > 0 ? (fmtNum(a.volume) + ' kg') : '自重';
+    return '<div class="tr-rank"><i>' + (i + 1) + '</i>' +
+      '<div class="tr-rank-main"><b>' + a.name + '</b><em>' + (a.part || '-') + ' · ' + (selfW ? '自重' : ('最大重量 ' + trimNum(a.maxWeight) + ' kg')) + '</em></div>' +
+      '<div class="tr-rank-stat"><b>' + a.sets + ' 组</b><em>' + volTxt + '</em></div>' +
+    '</div>';
+  }).join('');
+
+  box.innerHTML =
+    '<div class="tr-stat-grid">' +
+      '<div><em>累计训练</em><b>' + s.totalCount + '</b><small>次</small></div>' +
+      '<div><em>训练天数</em><b>' + s.totalDays + '</b><small>天</small></div>' +
+      '<div><em>累计组数</em><b>' + s.totalSets + '</b><small>组</small></div>' +
+      '<div><em>累计容量</em><b>' + fmtNum(s.totalVolume) + '</b><small>kg</small></div>' +
+    '</div>' +
+    '<div class="tr-month-line">本月已练 <b>' + s.monthCount + '</b> 次 · 容量 <b>' + fmtNum(s.monthVolume) + '</b> kg · 近 7 天 <b>' + s.weekCount + '</b> 次' +
+      (s.lastTrainDate ? ' · 上次训练 <b>' + mdCn(s.lastTrainDate) + '</b>' : '') + '</div>' +
+    '<div class="card">' +
+      '<div class="card-title">近 7 天训练量 <small>柱高按当日容量 kg</small></div>' +
+      '<div class="tr-bars">' + bars + '</div>' +
+    '</div>' +
+    '<div class="card">' +
+      '<div class="card-title">常用动作 <small>按完成组数排行</small></div>' +
+      (tops || '<div class="empty">暂无数据</div>') +
+    '</div>';
+}
+
+/* ---------- 训练模块入口绑定 ---------- */
+document.getElementById('trDetailBack').onclick = overlayBack;
+document.getElementById('trCalendarBtn').onclick = openCalendar;
+document.getElementById('trFree').onclick = () => {
+  if (trActive) {
+    if (!trActive.planId) { openWorkoutOverlay(trActive); return; }
+    toast('你还有一场进行中的训练「' + trActive.title + '」，先完成或取消它');
+    return;
+  }
+  startWorkout();
+};
+
+// 训练中：边输入边更新顶部「完成 N 组 / 容量」（只改本地模型，不发请求，也不管输入是否合法）
+document.getElementById('trDetailBody').addEventListener('input', e => {
+  const el = e.target;
+  if (trOverlayMode !== 'workout' || !trWorkout) return;
+  const sid = el.dataset.w || el.dataset.r;
+  if (!sid) return;
+  const set = findWorkoutSet(sid);
+  if (!set) return;
+  const wEl = document.querySelector('#trDetailBody [data-w="' + sid + '"]');
+  const rEl = document.querySelector('#trDetailBody [data-r="' + sid + '"]');
+  const w = parseFloat(wEl ? wEl.value : '');
+  set.weight = (isNaN(w) || w < 0) ? 0 : w;
+  const r = parseInt(rEl ? rEl.value : '', 10);
+  set.reps = (isNaN(r) || r < 0) ? 0 : r;
+  refreshWorkoutSummary();
+});
+
+// 训练中：输入框失焦（值确实变了才触发 change）即保存这一组（重量 / 次数）
+document.getElementById('trDetailBody').addEventListener('change', e => {
+  const el = e.target;
+  if (trOverlayMode !== 'workout' || !trWorkout) return;
+  const sid = el.dataset.w || el.dataset.r;
+  if (!sid) return;
+  const set = findWorkoutSet(sid);
+  if (!set) return;
+  const wEl = document.querySelector('#trDetailBody [data-w="' + sid + '"]');
+  const rEl = document.querySelector('#trDetailBody [data-r="' + sid + '"]');
+  let w = parseFloat(wEl.value); if (isNaN(w) || w < 0) w = 0;
+  let r = parseInt(rEl.value, 10); if (isNaN(r) || r < 0) r = 0;
+  if (w > 2000) { w = 2000; wEl.value = 2000; }
+  if (r > 999) { r = 999; rEl.value = 999; }
+  set.weight = w;
+  set.reps = r;
+  refreshWorkoutSummary();
+  // 本地模型在 input 时已经先改过了，这里不能再拿它做“值没变就跳过”的比对，change 本身就代表值变了
+  trQueue(() => req('/api/training/workout/set/' + set.id + '?weight=' + w + '&reps=' + r, { method: 'PUT' }));
+});
+
+// 覆盖层里的点击统一在这里分发（内容都是动态渲染的，用事件委托最省事）
+document.getElementById('trDetailBody').addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (btn) {
+    if (btn.dataset.addset) { addWorkoutSet(btn.dataset.addset); return; }
+    if (btn.dataset.delset) { removeWorkoutSet(btn.dataset.delset); return; }
+    if (btn.dataset.delact) { removeWorkoutAction(btn.dataset.delact, btn.dataset.delname || ''); return; }
+    if (btn.dataset.startday && trDetailPlan) { startWorkout(trDetailPlan.id, Number(btn.dataset.startday)); return; }
+    if (btn.dataset.calnav) {
+      let m = trCalM + Number(btn.dataset.calnav);
+      if (m < 1) { m = 12; trCalY--; } else if (m > 12) { m = 1; trCalY++; }
+      trCalM = m; trCalSel = ''; loadCalendar();
+      return;
+    }
+    return;
+  }
+  const calCell = e.target.closest('[data-cald]');
+  if (calCell) { trCalSel = calCell.dataset.cald; renderCalendar(); return; }
+  const recEl = e.target.closest('[data-rec]');
+  if (recEl && trOverlayMode === 'calendar') { openRecordDetail(recEl.dataset.rec, () => renderCalendar()); return; }
+});
+
+document.querySelectorAll('#trTabs div').forEach(t => {
+  t.onclick = () => {
+    document.querySelectorAll('#trTabs div').forEach(x => x.classList.toggle('on', x === t));
+    ['plan', 'action', 'record', 'review'].forEach(k => {
+      document.getElementById('trPane-' + k).classList.toggle('hidden', k !== t.dataset.ttab);
+    });
+    if (t.dataset.ttab === 'action') loadTrainingActions();
+    if (t.dataset.ttab === 'record') { renderTrainingRecordPane(); refreshRecordList(); }
+    if (t.dataset.ttab === 'review') { if (trStats) renderStatsPane(); loadTrainingStats(); }
+    // 切 tab 后把 tab 栏滚到顶部附近，下面的内容直接进首屏（否则要滑过今日计划大卡片才能看到）
+    const tb = document.getElementById('trTabs');
+    if (tb && tb.scrollIntoView) {
+      const y = tb.getBoundingClientRect().top + window.scrollY - 10;
+      window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+    }
+  };
+});
+
+/* ---------- 小炼 AI 助手（Function Calling） ---------- */
+let aiChatId = '';
+let aiBusy = false;
+const aiPanel = document.getElementById('aiPanel');
+const aiMsgs = document.getElementById('aiMsgs');
+const aiInput = document.getElementById('aiInput');
+const aiSendBtn = document.getElementById('aiSend');
+
+function aiEscape(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function aiInline(s) {
+  return aiEscape(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+}
+function aiFormat(text) {
+  const lines = String(text || '').split('\n');
+  let html = '';
+  lines.forEach(line => {
+    const t = line.trim();
+    if (!t) { html += '<div class="line" style="height:4px"></div>'; return; }
+    if (t.startsWith('- ')) html += '<div class="line">• ' + aiInline(t.slice(2)) + '</div>';
+    else if (/^\d+\.\s/.test(t)) html += '<div class="line">' + aiInline(t) + '</div>';
+    else html += '<div class="line">' + aiInline(t) + '</div>';
+  });
+  return html;
+}
+function aiScroll() { requestAnimationFrame(() => { aiMsgs.scrollTop = aiMsgs.scrollHeight; }); }
+function aiActionsFor(text) {
+  const t = String(text || '');
+  const defs = [
+    { re: /余额|会员卡|钱包/, label: '查看余额与会员卡', tab: 'mine' },
+    { re: /排课|课程|约课|预约|名额/, label: '去课程页约课', tab: 'course' },
+    { re: /训练计划|计划|动作/, label: '查看训练计划', tab: 'training' },
+    { re: /商品|商城|补剂|蛋白粉|肌酸|健身餐|下单|购买/, label: '去商城看看', tab: 'shop' },
+    { re: /订单|退款|待支付/, label: '查看订单', tab: 'order' }
+  ];
+  const out = [];
+  defs.forEach(d => { if (d.re.test(t) && !out.some(x => x.tab === d.tab)) out.push({ label: d.label, tab: d.tab }); });
+  return out.slice(0, 3);
+}
+function aiAddMsg(role, text, isWelcome) {
+  const el = document.createElement('div');
+  el.className = 'ai-msg ' + (role === 'user' ? 'user' : 'bot');
+  if (role === 'user') {
+    el.textContent = text;
+  } else {
+    let actions = '';
+    if (!isWelcome) {
+      const list = aiActionsFor(text);
+      if (list.length) {
+        actions = '<div class="ai-actions">' + list.map(a =>
+          '<button type="button" class="ai-action" data-ai-go="' + a.tab + '">' + a.label + ' →</button>').join('') + '</div>';
+      }
+    }
+    el.innerHTML = (isWelcome ? '<div class="ai-welcome-tag">LIANYU · AI CONCIERGE</div>' : '') + aiFormat(text) + actions;
+  }
+  aiMsgs.appendChild(el);
+  aiScroll();
+  return el;
+}
+function aiAddTyping() {
+  const el = document.createElement('div');
+  el.className = 'ai-msg bot';
+  el.innerHTML = '<div class="ai-typing"><i></i><i></i><i></i></div>';
+  aiMsgs.appendChild(el);
+  aiScroll();
+  return el;
+}
+function aiResetChat() {
+  aiChatId = '';
+  aiMsgs.innerHTML = '';
+  aiAddMsg('bot', '你好，我是**小炼**，炼域的智能助手。\n可以问我余额、会员卡、可预约课程、健身餐、训练计划，或者动作要点。', true);
+  aiScroll();
+}
+function aiOpen() {
+  if (!me || !token()) return;
+  if (!aiChatId) aiChatId = 'gym-u' + (me.id || '0') + '-' + Date.now();
+  aiPanel.classList.add('show');
+  document.body.style.overflow = 'hidden';
+  aiScroll();
+  setTimeout(() => { try { aiInput.focus(); } catch (e) {} }, 160);
+}
+function aiClose() {
+  aiPanel.classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+async function aiSend(text) {
+  const q = String(text == null ? aiInput.value : text).trim();
+  if (!q || aiBusy) return;
+  if (!aiChatId) aiChatId = 'gym-u' + (me && me.id || '0') + '-' + Date.now();
+  aiBusy = true;
+  aiSendBtn.disabled = true;
+  aiInput.value = '';
+  aiAddMsg('user', q);
+  const typing = aiAddTyping();
+  try {
+    const res = await fetch(API + '/api/ai/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+      body: JSON.stringify({ prompt: q, chatId: aiChatId })
+    });
+    if (res.status === 401) {
+      typing.remove();
+      aiClose();
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem('gym_member');
+      me = null;
+      document.getElementById('mainView').classList.add('hidden');
+      document.getElementById('loginView').classList.remove('hidden');
+      toast('登录过期了，重新登录一下');
+      return;
+    }
+    const json = await res.json();
+    typing.remove();
+    if (json && json.code === 200 && json.data) {
+      aiChatId = json.data.chatId || aiChatId;
+      aiAddMsg('bot', json.data.answer || '小炼暂时没想到答案，换个说法再试试～');
+    } else {
+      aiAddMsg('bot', (json && json.message) || '小炼暂时开小差了，请稍后再试');
+    }
+  } catch (e) {
+    typing.remove();
+    aiAddMsg('bot', '网络或助手服务开小差了，请稍后再试～');
+  } finally {
+    aiBusy = false;
+    aiSendBtn.disabled = false;
+    aiScroll();
+  }
+}
+
+document.getElementById('aiFab').onclick = aiOpen;
+document.getElementById('aiBack').onclick = aiClose;
+// 有聊天记录时“新对话”需要点两次确认，避免误触把上下文清掉
+let aiResetArmed = 0;
+document.getElementById('aiReset').onclick = () => {
+  if (aiBusy) return;
+  const btn = document.getElementById('aiReset');
+  const hasChat = aiMsgs.querySelectorAll('.ai-msg.user').length > 0;
+  if (hasChat && Date.now() - aiResetArmed > 3000) {
+    aiResetArmed = Date.now();
+    btn.textContent = '再点一次清空';
+    btn.classList.add('armed');
+    setTimeout(() => {
+      if (Date.now() - aiResetArmed >= 3000) {
+        btn.textContent = '新对话';
+        btn.classList.remove('armed');
+      }
+    }, 3100);
+    return;
+  }
+  aiResetArmed = 0;
+  btn.textContent = '新对话';
+  btn.classList.remove('armed');
+  aiResetChat();
+};
+aiMsgs.addEventListener('click', e => {
+  const btn = e.target.closest('[data-ai-go]');
+  if (!btn) return;
+  const tab = btn.dataset.aiGo;
+  aiClose();
+  goto(tab);
+});
+document.getElementById('aiForm').addEventListener('submit', e => { e.preventDefault(); aiSend(); });
+document.querySelectorAll('#aiQuick .ai-chip').forEach(btn => {
+  btn.onclick = () => aiSend(btn.textContent);
+});
+
+/* ---------- 导航 ---------- */
+function goto(tab) {
+  document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+  document.getElementById('tab-' + tab).classList.remove('hidden');
+  document.querySelectorAll('#nav div').forEach(d => d.classList.toggle('on', d.dataset.tab === tab));
+  // 训练页 Tab 栏正好在右下角，悬浮按钮收成圆形图标，避免挡住「复盘」
+  document.getElementById('aiFab').classList.toggle('mini', tab === 'training');
+  if (tab === 'home') loadHome();
+  if (tab === 'course') { loadSchedules(); loadSetmeals(); loadMyBookings(); }
+  if (tab === 'training') loadTraining();
+  if (tab === 'shop') { loadShopTabs(); loadProducts(''); }
+  if (tab === 'order') loadMyOrders();
+  if (tab === 'mine') { loadMyCards(); loadWallet(); }
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll('#nav div').forEach(d => {
+  d.onclick = () => goto(d.dataset.tab);
+});
+document.getElementById('goCourse').onclick = () => goto('course');
+document.getElementById('goCourse2').onclick = () => goto('course');
+document.getElementById('goShop').onclick = () => goto('shop');
+
+/* 启动：本地同时有登录信息和 token 才直接进，否则回登录页 */
+if (loadMe() && token()) enterApp();
+</script>
+
+<script>
+/* =========================================================================
+   发布会式预览界面：首次进入先播放 4 幕，点击「进入炼域」后进入操作界面。
+   sessionStorage 记录本次会话是否已看过；首页 banner 与登录页都提供重播入口。
+   ========================================================================= */
+(function initGymIntro() {
+  var root = document.getElementById('introStage');
+  if (!root) return;
+
+  var KEY = 'gym_intro_seen';
+  var SCENE_MS = 5000;
+  var scenes = Array.prototype.slice.call(root.querySelectorAll('.ig-scene'));
+  var dots = Array.prototype.slice.call(root.querySelectorAll('.ig-dot-btn'));
+  var segs = Array.prototype.slice.call(root.querySelectorAll('.ig-progress-seg'));
+  var counterNum = document.getElementById('igCounterNum');
+  var nextBtn = document.getElementById('igNextBtn');
+  var nextHint = document.getElementById('igNextHint');
+  var skipBtn = document.getElementById('igSkipBtn');
+  var enterBtn = document.getElementById('igEnterBtn');
+
+  var scene = 0;
+  var progress = 0;
+  var timer = null;
+  var lastTick = 0;
+  var leaving = false;
+  var locked = false;
+  var prevBodyOverflow = '';
+  var prevHtmlOverflow = '';
+  var touchX = 0;
+  var touchY = 0;
+
+  function lockScroll() {
+    if (locked) return;
+    locked = true;
+    prevBodyOverflow = document.body.style.overflow;
+    prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+  }
+
+  function unlockScroll() {
+    if (!locked) return;
+    locked = false;
+    document.body.style.overflow = prevBodyOverflow;
+    document.documentElement.style.overflow = prevHtmlOverflow;
+  }
+
+  function renderProgress() {
+    segs.forEach(function (seg, i) {
+      seg.style.setProperty('--p', i < scene ? 100 : i === scene ? progress : 0);
+    });
+  }
+
+  function updateControls() {
+    dots.forEach(function (d, i) {
+      d.classList.toggle('is-active', i === scene);
+      d.classList.toggle('is-done', i < scene);
+    });
+    if (counterNum) counterNum.textContent = String(scene + 1).padStart(2, '0');
+    var isLast = scene === scenes.length - 1;
+    if (nextBtn) nextBtn.classList.toggle('hidden', isLast);
+    if (nextHint) nextHint.classList.toggle('hidden', !isLast);
+  }
+
+  function stopTimer() {
+    if (timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function startTimer() {
+    stopTimer();
+    lastTick = Date.now();
+    timer = setInterval(tick, 50);
+  }
+
+  function tick() {
+    if (leaving || root.classList.contains('hidden')) return;
+    if (scene >= scenes.length - 1) {
+      progress = 100;
+      renderProgress();
+      return;
+    }
+    var now = Date.now();
+    progress = Math.min(100, progress + ((now - lastTick) / SCENE_MS) * 100);
+    lastTick = now;
+    if (progress >= 100) {
+      go(scene + 1);
+    } else {
+      renderProgress();
+    }
+  }
+
+  function go(target) {
+    target = Math.max(0, Math.min(scenes.length - 1, target));
+    if (target === scene) return;
+    if (scene >= 0) {
+      scenes[scene].classList.remove('is-active');
+      scenes[scene].setAttribute('aria-hidden', 'true');
+    }
+    scene = target;
+    scenes[scene].classList.add('is-active');
+    scenes[scene].setAttribute('aria-hidden', 'false');
+    progress = 0;
+    lastTick = Date.now();
+    renderProgress();
+    updateControls();
+  }
+
+  function next() {
+    if (scene < scenes.length - 1) go(scene + 1);
+  }
+
+  function enter() {
+    if (leaving) return;
+    leaving = true;
+    stopTimer();
+    root.classList.add('is-leaving');
+    setTimeout(function () {
+      sessionStorage.setItem(KEY, '1');
+      root.classList.add('hidden');
+      unlockScroll();
+    }, 640);
+  }
+
+  function openIntro() {
+    stopTimer();
+    leaving = false;
+    root.classList.remove('hidden');
+    root.classList.remove('is-leaving');
+    scenes.forEach(function (s, i) {
+      s.classList.remove('is-active');
+      s.setAttribute('aria-hidden', i === 0 ? 'false' : 'true');
+    });
+    scene = -1;
+    progress = 0;
+    lockScroll();
+    // 强制一次回流，让第一幕的子元素动画从头播放
+    void root.offsetWidth;
+    go(0);
+    startTimer();
+  }
+
+  dots.forEach(function (d, i) {
+    d.addEventListener('click', function () { go(i); });
+  });
+  if (nextBtn) nextBtn.addEventListener('click', next);
+  if (skipBtn) skipBtn.addEventListener('click', enter);
+  if (enterBtn) enterBtn.addEventListener('click', enter);
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-intro-replay]'), function (btn) {
+    btn.addEventListener('click', function (e) {
+      e.preventDefault();
+      openIntro();
+    });
+  });
+
+  root.addEventListener('touchstart', function (e) {
+    var t = e.changedTouches[0];
+    touchX = t.clientX;
+    touchY = t.clientY;
+  }, { passive: true });
+
+  root.addEventListener('touchend', function (e) {
+    var t = e.changedTouches[0];
+    var dx = t.clientX - touchX;
+    var dy = t.clientY - touchY;
+    if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) next();
+      else if (scene > 0) go(scene - 1);
+    }
+  }, { passive: true });
+
+  document.addEventListener('keydown', function (e) {
+    if (root.classList.contains('hidden') || leaving) return;
+    if (e.key === 'ArrowRight') next();
+    else if (e.key === 'ArrowLeft' && scene > 0) go(scene - 1);
+    else if (e.key === 'Escape') enter();
+  });
+
+  // 首次进入自动播放；同一标签页已看过则直接展示操作界面
+  if (sessionStorage.getItem(KEY) === '1') {
+    root.classList.add('hidden');
+  } else {
+    lockScroll();
+    renderProgress();
+    updateControls();
+    startTimer();
+  }
+})();
+</script>
+</body>
+</html>
+
+

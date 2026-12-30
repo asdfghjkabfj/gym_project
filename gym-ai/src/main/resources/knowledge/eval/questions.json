@@ -1,0 +1,56 @@
+[
+  { "id": "P01", "question": "增肌每天要吃多少蛋白质？", "expectedTitle": "蛋白质摄入指南", "expectedSection": "每天需要多少蛋白质", "expectHit": true },
+  { "id": "P02", "question": "蛋白质怎么分到三餐里吃？", "expectedTitle": "蛋白质摄入指南", "expectedSection": "怎么分配到每一餐", "expectHit": true },
+  { "id": "P03", "question": "训练前后应该怎么补充蛋白质？", "expectedTitle": "蛋白质摄入指南", "expectedSection": "训练前后怎么补", "expectHit": true },
+  { "id": "P04", "question": "蛋白粉和鸡蛋、瘦肉怎么选？", "expectedTitle": "蛋白质摄入指南", "expectedSection": "蛋白粉、鸡蛋和肉怎么选", "expectHit": true },
+
+  { "id": "P05", "question": "新手一周练几次比较合适？", "expectedTitle": "训练频率与计划安排", "expectedSection": "新手一周练几次", "expectHit": true },
+  { "id": "P06", "question": "有训练基础的人怎么安排分化训练？", "expectedTitle": "训练频率与计划安排", "expectedSection": "有基础的人怎么分化", "expectHit": true },
+  { "id": "P07", "question": "有氧和力量训练怎么搭配？", "expectedTitle": "训练频率与计划安排", "expectedSection": "有氧和力量怎么搭配", "expectHit": true },
+  { "id": "P08", "question": "怎么判断自己是不是训练过度需要休息？", "expectedTitle": "训练频率与计划安排", "expectedSection": "休息和疲劳怎么判断", "expectHit": true },
+
+  { "id": "P09", "question": "第一次去健身房，前四周应该怎么练？", "expectedTitle": "新手四周训练计划", "expectedSection": "第 1～2 周：学动作、找感觉", "expectHit": true },
+  { "id": "P10", "question": "一次全身训练的动作顺序是什么？", "expectedTitle": "新手四周训练计划", "expectedSection": "一次全身训练的顺序", "expectHit": true },
+  { "id": "P11", "question": "练了一个月什么时候可以换训练计划？", "expectedTitle": "新手四周训练计划", "expectedSection": "什么时候可以换计划", "expectHit": true },
+
+  { "id": "P12", "question": "训练前怎么热身？", "expectedTitle": "热身、拉伸与训练安全", "expectedSection": "训练前怎么热身", "expectHit": true },
+  { "id": "P13", "question": "训练后怎么拉伸放松？", "expectedTitle": "热身、拉伸与训练安全", "expectedSection": "训练后怎么拉伸", "expectHit": true },
+  { "id": "P14", "question": "训练时怎么避免受伤？动作安全原则有哪些？", "expectedTitle": "热身、拉伸与训练安全", "expectedSection": "动作安全原则", "expectHit": true },
+  { "id": "P15", "question": "训练拉伤了或者疼应该怎么处理？", "expectedTitle": "热身、拉伸与训练安全", "expectedSection": "疼痛和伤后怎么处理", "expectHit": true },
+
+  { "id": "P16", "question": "肩颈不舒服在家能做哪些舒缓动作？", "expectedTitle": "肩颈不适的放松与训练", "expectedSection": "可以在家做的舒缓动作", "expectHit": true },
+  { "id": "P17", "question": "肩颈不适训练时应该避开哪些动作？", "expectedTitle": "肩颈不适的放松与训练", "expectedSection": "训练时怎么避开不适", "expectHit": true },
+  { "id": "P18", "question": "肩颈痛什么情况应该先去看医生？", "expectedTitle": "肩颈不适的放松与训练", "expectedSection": "什么情况应该先就医", "expectHit": true },
+
+  { "id": "P19", "question": "增肌期热量和训练应该怎么安排？", "expectedTitle": "增肌与减脂的基本原则", "expectedSection": "增肌：热量略高 + 力量训练", "expectHit": true },
+  { "id": "P20", "question": "减脂怎么吃和练才能保住肌肉？", "expectedTitle": "增肌与减脂的基本原则", "expectedSection": "减脂：热量缺口 + 保留肌肉", "expectHit": true },
+  { "id": "P21", "question": "可以同时增肌和减脂吗？", "expectedTitle": "增肌与减脂的基本原则", "expectedSection": "能不能同时增肌减脂", "expectHit": true },
+  { "id": "P22", "question": "局部减脂和空腹训练有用吗？", "expectedTitle": "增肌与减脂的基本原则", "expectedSection": "局部减脂和空腹训练的误区", "expectHit": true },
+
+  { "id": "P23", "question": "睡眠对增肌恢复有多重要？", "expectedTitle": "恢复、睡眠与补水", "expectedSection": "睡眠是恢复的核心", "expectHit": true },
+  { "id": "P24", "question": "休息日应该怎么安排？", "expectedTitle": "恢复、睡眠与补水", "expectedSection": "休息日怎么安排", "expectHit": true },
+  { "id": "P25", "question": "训练补水怎么补，需要喝电解质吗？", "expectedTitle": "恢复、睡眠与补水", "expectedSection": "补水和电解质", "expectHit": true },
+  { "id": "P26", "question": "减脂遇到平台期怎么办？", "expectedTitle": "恢复、睡眠与补水", "expectedSection": "减脂平台期怎么办", "expectHit": true },
+
+  { "id": "P27", "question": "训练前吃什么比较好？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "训练前吃什么", "expectHit": true },
+  { "id": "P28", "question": "训练后多久吃东西，吃什么好？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "训练后吃什么", "expectHit": true },
+  { "id": "P29", "question": "蛋白粉、肌酸和咖啡因怎么吃？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "蛋白粉、肌酸和咖啡因", "expectHit": true },
+  { "id": "P30", "question": "只吃补剂不吃正餐可以吗？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "补剂不能替代正餐", "expectHit": true },
+
+  { "id": "P31", "question": "团课和日常力量训练怎么搭配？", "expectedTitle": "团课与健身房的搭配建议", "expectedSection": "团课和日常训练怎么搭", "expectHit": true },
+  { "id": "P32", "question": "不同状态的训练者适合上什么团课？", "expectedTitle": "团课与健身房的搭配建议", "expectedSection": "不同课程适合什么状态", "expectHit": true },
+  { "id": "P33", "question": "工作忙没时间去健身房怎么保持训练？", "expectedTitle": "团课与健身房的搭配建议", "expectedSection": "忙碌时怎么保持训练", "expectHit": true },
+  { "id": "P34", "question": "肌酸怎么吃？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "蛋白粉、肌酸和咖啡因", "expectHit": true },
+  { "id": "P35", "question": "蛋白粉什么时候喝？", "expectedTitle": "蛋白质摄入指南", "expectedSection": "蛋白粉、鸡蛋和肉怎么选", "expectHit": true },
+  { "id": "P36", "question": "补剂怎么吃？", "expectedTitle": "训练前后饮食与常见补剂", "expectedSection": "补剂不能替代正餐", "expectHit": true },
+  { "id": "P37", "question": "练完肌肉酸痛怎么办？", "expectedTitle": "热身、拉伸与训练安全", "expectedSection": "疼痛和伤后怎么处理", "expectHit": true },
+
+  { "id": "N01", "question": "我的钱包余额还有多少？", "expectHit": false },
+  { "id": "N02", "question": "我有哪些可用的会员卡？", "expectHit": false },
+  { "id": "N03", "question": "今晚有什么课可以预约？", "expectHit": false },
+  { "id": "N04", "question": "商城里乳清蛋白粉多少钱？", "expectHit": false },
+  { "id": "N05", "question": "我的订单到哪一步了？", "expectHit": false },
+  { "id": "N06", "question": "帮我查一下最近练了什么", "expectHit": false },
+  { "id": "N07", "question": "你们商城的健身餐有哪些？", "expectHit": false },
+  { "id": "N08", "question": "会员卡能退卡或者转让吗？", "expectHit": false }
+]

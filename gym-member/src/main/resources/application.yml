@@ -1,0 +1,51 @@
+server:
+  port: 8071
+
+spring:
+  application:
+    name: service-member
+  cloud:
+    nacos:
+      discovery:
+        server-addr: 127.0.0.1:8848
+        ip: 127.0.0.1
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/gym?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf8&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: 123456
+
+  # Redis：token 版本号（禁用账号 / 改密码时 +1，网关据此让旧 token 立刻失效）
+  data:
+    redis:
+      host: 127.0.0.1
+      port: 6379
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# ============ Seata：会员服务是参与者（RM） ============
+seata:
+  # 事务分组名，四个服务必须写成一样，否则认不到同一笔全局事务
+  tx-service-group: gym_tx_group
+  application-id: ${spring.application.name}
+  # AT 模式：自动用 undo_log 反做；课程 4.1 的 XA 就改这里
+  data-source-proxy-mode: AT
+  registry:
+    type: nacos
+    nacos:
+      application: seata-server
+      server-addr: 127.0.0.1:8848
+      group: DEFAULT_GROUP
+      namespace: ""
+      username: nacos
+      password: nacos
+  service:
+    vgroup-mapping:
+      gym_tx_group: DEFAULT
+  security:
+    secret-key: SeataSecretKey0c382ef121d778043159209298fd40bf3850a017
